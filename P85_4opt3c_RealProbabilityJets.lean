@@ -1,3 +1,4 @@
+
 import P85_2_GeneralPhysicalObservableJets
 import P85_4opt3b_RealPhaseSeparation
 
@@ -91,9 +92,12 @@ noncomputable def p85_opt3c_probability
         p q r d e f (k - l) j
 
 /-!
+P85.4 OPT3-C.2
+
 Generic Pascal convolution.
-The boundary term and shifted sum
-are treated explicitly.
+
+Explicit indexed decomposition.
+No unrestricted rewriting of sums.
 -/
 
 theorem p85_opt3c_pascal_sum
@@ -105,51 +109,93 @@ theorem p85_opt3c_pascal_sum
     ∑ l ∈ Finset.range (k + 2),
       (Nat.choose (k + 1) l : ℂ) * F l := by
 
-  have hzero :
-      (Nat.choose (k + 1) 0 : ℂ) * F 0 =
-        (Nat.choose k 0 : ℂ) * F 0 := by
-    simp
+  let A : ℕ → ℂ := fun l =>
+    (Nat.choose k l : ℂ) * F l
 
-  have hright :
-      (∑ l ∈ Finset.range (k + 1),
-        (Nat.choose k l : ℂ) * F l) =
-      (∑ l ∈ Finset.range (k + 1),
-        (Nat.choose k (l + 1) : ℂ) *
-          F (l + 1)) +
-        (Nat.choose k 0 : ℂ) * F 0 := by
+  let B : ℕ → ℂ := fun l =>
+    (Nat.choose (k + 1) l : ℂ) * F l
 
-    have hz :
-        Nat.choose k (k + 1) = 0 := by
-      exact Nat.choose_eq_zero_of_lt (by omega)
+  have hlast : A (k + 1) = 0 := by
+    have hz : Nat.choose k (k + 1) = 0 :=
+      Nat.choose_eq_zero_of_lt (by omega)
+    simp [A, hz]
 
+  have hzero : A 0 = B 0 := by
+    simp [A, B]
+
+  have hpad :
+      (∑ l ∈ Finset.range (k + 2), A l) =
+      (∑ l ∈ Finset.range (k + 1), A l) := by
     calc
       _ =
-          (∑ l ∈ Finset.range (k + 2),
-            (Nat.choose k l : ℂ) * F l) := by
-              rw [Finset.sum_range_succ]
-              simp [hz]
+          (∑ l ∈ Finset.range (k + 1), A l) +
+            A (k + 1) :=
+        Finset.sum_range_succ A (k + 1)
       _ = _ := by
-              rw [Finset.sum_range_succ']
+        rw [hlast, add_zero]
 
-  rw [hright, Finset.sum_range_succ', hzero]
+  have hshift :
+      (∑ l ∈ Finset.range (k + 1), A l) =
+      (∑ l ∈ Finset.range (k + 1),
+        A (l + 1)) + A 0 := by
+    calc
+      _ = (∑ l ∈ Finset.range (k + 2), A l) :=
+        hpad.symm
+      _ = _ :=
+        Finset.sum_range_succ' A (k + 1)
 
-  have hs :
+  have hB :
+      (∑ l ∈ Finset.range (k + 2), B l) =
+      (∑ l ∈ Finset.range (k + 1),
+        B (l + 1)) + B 0 :=
+    Finset.sum_range_succ' B (k + 1)
+
+  have hcombine :
       (∑ l ∈ Finset.range (k + 1),
         (Nat.choose k l : ℂ) * F (l + 1)) +
       (∑ l ∈ Finset.range (k + 1),
-        (Nat.choose k (l + 1) : ℂ) *
-          F (l + 1)) =
+        A (l + 1)) =
       (∑ l ∈ Finset.range (k + 1),
-        (Nat.choose (k + 1) (l + 1) : ℂ) *
-          F (l + 1)) := by
-
+        B (l + 1)) := by
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro l hl
-    rw [Nat.choose_succ_succ, Nat.cast_add]
+    simp only [A, B, Nat.choose_succ_succ,
+      Nat.cast_add]
     ring
 
-  rw [← add_assoc, hs]
+  change
+    (∑ l ∈ Finset.range (k + 1),
+      (Nat.choose k l : ℂ) * F (l + 1)) +
+    (∑ l ∈ Finset.range (k + 1), A l) =
+    ∑ l ∈ Finset.range (k + 2), B l
+
+  calc
+    _ =
+        (∑ l ∈ Finset.range (k + 1),
+          (Nat.choose k l : ℂ) * F (l + 1)) +
+        ((∑ l ∈ Finset.range (k + 1),
+          A (l + 1)) + A 0) :=
+      congrArg
+        (fun x : ℂ =>
+          (∑ l ∈ Finset.range (k + 1),
+            (Nat.choose k l : ℂ) *
+              F (l + 1)) + x)
+        hshift
+
+    _ =
+        ((∑ l ∈ Finset.range (k + 1),
+          (Nat.choose k l : ℂ) * F (l + 1)) +
+        (∑ l ∈ Finset.range (k + 1),
+          A (l + 1))) + A 0 := by
+      rw [add_assoc]
+
+    _ =
+        (∑ l ∈ Finset.range (k + 1),
+          B (l + 1)) + B 0 := by
+      rw [hcombine, hzero]
+
+    _ = _ := hB.symm
 
 #print axioms p85_opt3c_pascal_sum
 
