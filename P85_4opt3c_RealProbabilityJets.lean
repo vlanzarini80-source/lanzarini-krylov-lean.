@@ -3,21 +3,10 @@ import P85_4opt3b_RealPhaseSeparation
 
 namespace Lanzarini
 
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 2000000
 set_option maxRecDepth 1024
 
 open scoped BigOperators
-
-/-!
-P85.4 OPT3-C
-
-Exact phase weights.
-Real polynomial probability jets.
-General finite Leibniz identity.
-No expected deficit coefficients.
-No additional axioms.
-No P79.
--/
 
 noncomputable def p85_opt3c_phase
     (l m : ℕ) : ℝ :=
@@ -61,7 +50,7 @@ theorem p85_opt3c_real_product
         (y : ℂ))).re =
       p85_opt3c_phase l m * x * y := by
   simp only [p85_opt3c_phase, star_mul,
-    Complex.star_def, map_mul,
+    Complex.star_def,
     Complex.conj_ofReal,
     Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im]
@@ -80,16 +69,11 @@ theorem p85_opt3c_physical_component
       (-Complex.I) ^ k *
         (p85_opt3b_realState
           p q r d e f k j : ℂ) := by
-
   have h :=
     p85_opt3b_physical_phase
       p q r d e f k
-
-  have hj :=
-    congrFun h j
-
+  have hj := congrFun h j
   rw [p80_1_state_iteratedDeriv] at hj
-
   exact hj
 
 #print axioms p85_opt3c_physical_component
@@ -106,6 +90,73 @@ noncomputable def p85_opt3c_probability
       p85_opt3b_realState
         p q r d e f (k - l) j
 
+/-!
+Generic Pascal convolution.
+The boundary term and shifted sum
+are treated explicitly.
+-/
+
+theorem p85_opt3c_pascal_sum
+    (k : ℕ) (F : ℕ → ℂ) :
+    (∑ l ∈ Finset.range (k + 1),
+      (Nat.choose k l : ℂ) * F (l + 1)) +
+    (∑ l ∈ Finset.range (k + 1),
+      (Nat.choose k l : ℂ) * F l) =
+    ∑ l ∈ Finset.range (k + 2),
+      (Nat.choose (k + 1) l : ℂ) * F l := by
+
+  have hzero :
+      (Nat.choose (k + 1) 0 : ℂ) * F 0 =
+        (Nat.choose k 0 : ℂ) * F 0 := by
+    simp
+
+  have hright :
+      (∑ l ∈ Finset.range (k + 1),
+        (Nat.choose k l : ℂ) * F l) =
+      (∑ l ∈ Finset.range (k + 1),
+        (Nat.choose k (l + 1) : ℂ) *
+          F (l + 1)) +
+        (Nat.choose k 0 : ℂ) * F 0 := by
+
+    have hz :
+        Nat.choose k (k + 1) = 0 := by
+      exact Nat.choose_eq_zero_of_lt (by omega)
+
+    calc
+      _ =
+          (∑ l ∈ Finset.range (k + 2),
+            (Nat.choose k l : ℂ) * F l) := by
+              rw [Finset.sum_range_succ]
+              simp [hz]
+      _ = _ := by
+              rw [Finset.sum_range_succ']
+
+  rw [hright, Finset.sum_range_succ', hzero]
+
+  have hs :
+      (∑ l ∈ Finset.range (k + 1),
+        (Nat.choose k l : ℂ) * F (l + 1)) +
+      (∑ l ∈ Finset.range (k + 1),
+        (Nat.choose k (l + 1) : ℂ) *
+          F (l + 1)) =
+      (∑ l ∈ Finset.range (k + 1),
+        (Nat.choose (k + 1) (l + 1) : ℂ) *
+          F (l + 1)) := by
+
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro l hl
+    rw [Nat.choose_succ_succ, Nat.cast_add]
+    ring
+
+  rw [← add_assoc, hs]
+
+#print axioms p85_opt3c_pascal_sum
+
+/-!
+General finite Leibniz identity.
+-/
+
 theorem p85_opt3c_pair_binomial
     (z w : ℕ → ℝ → ℂ)
     (k i j : ℕ)
@@ -115,28 +166,82 @@ theorem p85_opt3c_pair_binomial
         (Nat.choose k l : ℂ) *
           (star (z (i + l) t) *
             w (j + (k - l)) t) := by
+
   induction k generalizing i j with
   | zero =>
       simp [p85_2_pairJet]
+
   | succ k ih =>
-      rw [p85_2_pairJet, ih, ih]
-      rw [Finset.sum_range_succ']
-      rw [Finset.sum_range_succ]
-      rw [Finset.sum_range_succ]
-      simp only [Nat.choose_zero_right,
-        Nat.choose_self, Nat.cast_one,
-        one_mul, Nat.add_zero,
-        Nat.sub_zero, Nat.sub_self]
-      -- Pascal identity and finite-sum alignment.
-      simp only [Nat.choose_succ_succ,
-        Nat.cast_add, add_mul]
-      try rw [Finset.sum_add_distrib]
-      all_goals
-        try omega
-      all_goals
-        try ring
+      rw [p85_2_pairJet,
+        ih (i + 1) j,
+        ih i (j + 1)]
+
+      let F : ℕ → ℂ := fun l =>
+        star (z (i + l) t) *
+          w (j + (k + 1 - l)) t
+
+      have hL :
+          (∑ l ∈ Finset.range (k + 1),
+            (Nat.choose k l : ℂ) *
+              (star (z (i + 1 + l) t) *
+                w (j + (k - l)) t)) =
+          ∑ l ∈ Finset.range (k + 1),
+            (Nat.choose k l : ℂ) *
+              F (l + 1) := by
+
+        apply Finset.sum_congr rfl
+        intro l hl
+
+        have hi :
+            i + 1 + l = i + (l + 1) := by
+          omega
+
+        have hk :
+            k + 1 - (l + 1) = k - l := by
+          omega
+
+        simp only [F, hi, hk]
+
+      have hR :
+          (∑ l ∈ Finset.range (k + 1),
+            (Nat.choose k l : ℂ) *
+              (star (z (i + l) t) *
+                w (j + 1 + (k - l)) t)) =
+          ∑ l ∈ Finset.range (k + 1),
+            (Nat.choose k l : ℂ) * F l := by
+
+        apply Finset.sum_congr rfl
+        intro l hl
+
+        have hle : l ≤ k := by
+          have hh := Finset.mem_range.mp hl
+          omega
+
+        have hj :
+            j + 1 + (k - l) =
+              j + (k + 1 - l) := by
+          omega
+
+        simp only [F, hj]
+
+      rw [hL, hR]
+
+      exact p85_opt3c_pascal_sum k F
 
 #print axioms p85_opt3c_pair_binomial
+
+/-!
+Preserve the complex product before
+taking its real part.
+-/
+
+theorem p85_opt3c_nat_mul_re
+    (n : ℕ) (u : ℂ) :
+    ((n : ℂ) * u).re =
+      (n : ℝ) * u.re := by
+  simp [Complex.mul_re]
+
+#print axioms p85_opt3c_nat_mul_re
 
 theorem p85_opt3c_probability_bridge
     (p q r d e f : ℝ)
@@ -155,21 +260,16 @@ theorem p85_opt3c_probability_bridge
   rw [p85_opt3c_pair_binomial]
 
   change Complex.reCLM _ = _
-
   rw [map_sum]
 
   apply Finset.sum_congr rfl
-
   intro l hl
 
   simp only [Nat.zero_add,
     p85_opt3c_physical_component,
-    Complex.reCLM_apply,
-    Complex.mul_re,
-    Complex.natCast_re,
-    Complex.natCast_im,
-    zero_mul, sub_zero]
+    Complex.reCLM_apply]
 
+  rw [p85_opt3c_nat_mul_re]
   rw [p85_opt3c_real_product]
 
   ring
