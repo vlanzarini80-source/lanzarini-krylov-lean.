@@ -8,12 +8,12 @@ set_option maxRecDepth 1024
 open scoped BigOperators
 
 /-!
-P85.4 OPT3-D1
+P85.4 OPT3-D2
 Real Physical Moment Jets
 
 Arbitrary derivative order.
 Arbitrary real observable weights.
-Explicit finite-index normalization.
+Explicit propositional index normalization.
 No expected deficit coefficients.
 -/
 
@@ -105,11 +105,6 @@ theorem p85_opt3d_physical_M2
     (fun j : Fin 4 => (j.val : ℝ) ^ 2)
     k
 
-/-!
-Explicit expansion of a four-site sum.
-The function values remain arbitrary.
--/
-
 private theorem opt3d_sum_four
     (g : Fin 4 → ℝ) :
     (∑ j : Fin 4, g j) =
@@ -134,6 +129,39 @@ private theorem opt3d_sum_four
   rw [h1, h2, h3]
   ring
 
+/-!
+Prove index conversions explicitly,
+rather than requiring definitional equality.
+-/
+
+private theorem opt3d_cast_zero :
+    ((0 : Fin 4).val : ℝ) = 0 := by
+  have h : (0 : Fin 4).val = (0 : ℕ) := by
+    decide
+  rw [h]
+  norm_num
+
+private theorem opt3d_cast_one :
+    ((1 : Fin 4).val : ℝ) = 1 := by
+  have h : (1 : Fin 4).val = (1 : ℕ) := by
+    decide
+  rw [h]
+  norm_num
+
+private theorem opt3d_cast_two :
+    ((2 : Fin 4).val : ℝ) = 2 := by
+  have h : (2 : Fin 4).val = (2 : ℕ) := by
+    decide
+  rw [h]
+  norm_num
+
+private theorem opt3d_cast_three :
+    ((3 : Fin 4).val : ℝ) = 3 := by
+  have h : (3 : Fin 4).val = (3 : ℕ) := by
+    decide
+  rw [h]
+  norm_num
+
 theorem p85_opt3d_K_explicit
     (p q r d e f : ℝ)
     (k : ℕ) :
@@ -146,17 +174,13 @@ theorem p85_opt3d_K_explicit
         p q r d e f 3 k := by
   unfold p85_opt3d_K p85_opt3d_moment
   rw [opt3d_sum_four]
-  change
-    (0 : ℝ) *
-      p85_opt3c_probability p q r d e f 0 k +
-    1 *
-      p85_opt3c_probability p q r d e f 1 k +
-    2 *
-      p85_opt3c_probability p q r d e f 2 k +
-    3 *
-      p85_opt3c_probability p q r d e f 3 k =
-    _
-  ring
+  simp only [
+    opt3d_cast_zero,
+    opt3d_cast_one,
+    opt3d_cast_two,
+    opt3d_cast_three
+  ]
+  <;> ring
 
 theorem p85_opt3d_M2_explicit
     (p q r d e f : ℝ)
@@ -170,17 +194,13 @@ theorem p85_opt3d_M2_explicit
         p q r d e f 3 k := by
   unfold p85_opt3d_M2 p85_opt3d_moment
   rw [opt3d_sum_four]
-  change
-    (0 : ℝ)^2 *
-      p85_opt3c_probability p q r d e f 0 k +
-    (1 : ℝ)^2 *
-      p85_opt3c_probability p q r d e f 1 k +
-    (2 : ℝ)^2 *
-      p85_opt3c_probability p q r d e f 2 k +
-    (3 : ℝ)^2 *
-      p85_opt3c_probability p q r d e f 3 k =
-    _
-  ring
+  simp only [
+    opt3d_cast_zero,
+    opt3d_cast_one,
+    opt3d_cast_two,
+    opt3d_cast_three
+  ]
+  <;> ring
 
 theorem p85_opt3d_K_zero
     (p q r d e f : ℝ) :
