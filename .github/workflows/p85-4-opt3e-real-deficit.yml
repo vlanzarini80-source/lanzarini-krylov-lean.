@@ -1,0 +1,462 @@
+
+name: P85.4 OPT3-E Real Physical Deficit Jets
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/p75-centered-derivative
+    paths:
+      - P85_4opt3e_RealPhysicalDeficitJets.lean
+      - P85_4opt3d_RealPhysicalMomentJets.lean
+      - .github/workflows/p85-4-opt3e-real-deficit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lean --version
+          lake --version
+          lake exe cache get
+
+      - name: Compile physical deficit jets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import os
+          import re
+          import time
+          import hashlib
+          import subprocess
+          from pathlib import Path
+
+          root = Path.cwd()
+
+          target = (
+              "P85_4opt3e_RealPhysicalDeficitJets"
+          )
+
+          out = root / ".opt3e-build"
+          out.mkdir(exist_ok=True)
+
+          logfile = root / "p85-opt3e.log"
+          logfile.write_text("", encoding="utf8")
+
+          def log(message):
+              print(message, flush=True)
+              with logfile.open(
+                  "a", encoding="utf8"
+              ) as handle:
+                  handle.write(message + "\n")
+
+          visited = set()
+          active = set()
+          order = []
+
+          def source(module):
+              return root / (
+                  module.replace(".", "/") + ".lean"
+              )
+
+          def visit(module):
+              if module.startswith("P79"):
+                  raise SystemExit(
+                      "FORBIDDEN_DEPENDENCY: " + module
+                  )
+
+              if module in visited:
+                  return
+
+              if module in active:
+                  raise SystemExit(
+                      "CYCLIC_IMPORT: " + module
+                  )
+
+              active.add(module)
+              path = source(module)
+
+              if not path.is_file():
+                  raise SystemExit(
+                      "MISSING_SOURCE: " + module
+                  )
+
+              for line in path.read_text(
+                  encoding="utf8"
+              ).splitlines():
+
+                  match = re.match(
+                      r"^\s*import\s+(.+?)\s*$",
+                      line
+                  )
+
+                  if match:
+                      deps = match.group(1).split(
+                          "--", 1
+                      )[0]
+
+                      for dep in deps.split():
+                          if dep.startswith("P79"):
+                              raise SystemExit(
+                                  "FORBIDDEN_DEPENDENCY: "
+                                  + dep
+                              )
+
+                          if source(dep).is_file():
+                              visit(dep)
+
+              active.remove(module)
+              visited.add(module)
+              order.append(module)
+
+          visit(target)
+
+          required = {
+              target,
+              "P85_4opt3d_RealPhysicalMomentJets",
+              "P85_4opt3c_RealProbabilityJets",
+              "P85_4opt3b_RealPhaseSeparation",
+              "P85_4opt3a_InitialStateIsolation",
+              "P85_3_GeneralPhysicalVarianceAndDeficitJets",
+              "P85_2_GeneralPhysicalObservableJets",
+              "P85_1_GeneralPhysicalJetClosure",
+              "P80_1_TrueEvolutionJets"
+          }
+
+          if not required.issubset(visited):
+              raise SystemExit(
+                  "REQUIRED_DEPENDENCY_MISSING: "
+                  + str(sorted(required - visited))
+              )
+
+          env = os.environ.copy()
+
+          env["LEAN_PATH"] = str(out) + (
+              os.pathsep + env["LEAN_PATH"]
+              if env.get("LEAN_PATH") else ""
+          )
+
+          log("LOCAL_DEPENDENCY_ORDER:")
+
+          for module in order:
+              log(module)
+
+          for module in order:
+              path = source(module)
+
+              artifact = out / (
+                  module.replace(".", "/") + ".olean"
+              )
+
+              artifact.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+
+              if artifact.exists():
+                  artifact.unlink()
+
+              log("COMPILING: " + module)
+
+              log(
+                  "SOURCE_SHA256: " +
+                  hashlib.sha256(
+                      path.read_bytes()
+                  ).hexdigest()
+              )
+
+              started = time.monotonic()
+
+              command = [
+                  "timeout",
+                  "--kill-after=5s",
+                  "120s" if module == target else "180s",
+                  "lake", "env", "lean",
+                  "-o", str(artifact),
+                  str(path)
+              ]
+
+              fatal = False
+
+              with subprocess.Popen(
+                  command,
+                  env=env,
+                  text=True,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  bufsize=1
+              ) as process:
+
+                  for line in process.stdout:
+                      message = line.rstrip("\n")
+                      log(message)
+
+                      if (
+                          re.search(
+                              r"(?:^|:\s)error:",
+                              message
+                          )
+                          or "sorryAx" in message
+                          or re.search(
+                              r"warning:.*sorry",
+                              message,
+                              re.IGNORECASE
+                          )
+                      ):
+                          if not fatal:
+                              log(
+                                  "LEAN_FIRST_ERROR: "
+                                  + module
+                              )
+
+                          fatal = True
+
+                  code = process.wait()
+
+              log(f"EXIT_CODE: {code}")
+
+              log(
+                  "ELAPSED_SECONDS: "
+                  f"{time.monotonic()-started:.2f}"
+              )
+
+              if fatal or code != 0:
+                  raise SystemExit(
+                      "COMPILATION_FAILED: " + module
+                  )
+
+              if (
+                  not artifact.is_file()
+                  or artifact.stat().st_size == 0
+              ):
+                  raise SystemExit(
+                      "MISSING_OLEAN: " + module
+                  )
+
+              log("MODULE_PASS: " + module)
+
+          log("OPT3E_COMPILATION_PASS")
+          PY
+
+      - name: Strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import re
+          import json
+          import hashlib
+          import subprocess
+          from pathlib import Path
+
+          log = Path("p85-opt3e.log").read_text(
+              encoding="utf8"
+          )
+
+          names = [
+              "p85_opt3e_pair_bridge",
+              "p85_opt3e_K_bridge",
+              "p85_opt3e_M2_bridge",
+              "p85_opt3e_J_bridge",
+              "p85_opt3e_V_bridge",
+              "p85_opt3e_F_bridge",
+              "p85_opt3e_physical_J",
+              "p85_opt3e_physical_V",
+              "p85_opt3e_physical_F",
+              "p85_opt3e_DOI_base",
+              "p85_opt3d_moment_bridge",
+              "p85_opt3d_physical_moment",
+              "p85_opt3d_physical_K",
+              "p85_opt3d_physical_M2",
+              "p85_opt3d_K_explicit",
+              "p85_opt3d_M2_explicit",
+              "p85_opt3d_K_zero",
+              "p85_opt3d_M2_zero",
+              "p85_3_V_iteratedDeriv",
+              "p85_3_J_iteratedDeriv",
+              "p85_3_F_iteratedDeriv",
+              "p85_3_F_initialJet"
+          ]
+
+          expected = {
+              "Lanzarini." + name
+              for name in names
+          }
+
+          allowed = {
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+          }
+
+          reports = {}
+
+          for name, body in re.findall(
+              r"(?m)^'([^'\n]+)' depends on axioms:"
+              r"\s*\[([^\]]*)\]",
+              log
+          ):
+              axioms = {
+                  a.strip()
+                  for a in body.split(",")
+                  if a.strip()
+              }
+
+              reports.setdefault(
+                  name, []
+              ).append(axioms)
+
+          for name in re.findall(
+              r"(?m)^'([^'\n]+)' does not depend on any axioms",
+              log
+          ):
+              reports.setdefault(
+                  name, []
+              ).append(set())
+
+          for name in expected:
+              if len(reports.get(name, [])) != 1:
+                  raise SystemExit(
+                      "MISSING_OR_DUPLICATE_AUDIT: "
+                      + name
+                  )
+
+          for name, entries in reports.items():
+              for axioms in entries:
+                  if axioms - allowed:
+                      raise SystemExit(
+                          "FORBIDDEN_AXIOMS: " + name
+                      )
+
+          if "sorryAx" in log:
+              raise SystemExit(
+                  "SORRY_AXIOM_DETECTED"
+              )
+
+          if re.search(
+              r"warning:.*sorry",
+              log,
+              re.IGNORECASE
+          ):
+              raise SystemExit(
+                  "SORRY_WARNING_DETECTED"
+              )
+
+          if re.search(
+              r"(?m)^.*error:",
+              log
+          ):
+              raise SystemExit(
+                  "LEAN_ERROR_DETECTED"
+              )
+
+          if "OPT3E_COMPILATION_PASS" not in log:
+              raise SystemExit(
+                  "COMPILATION_MARKER_MISSING"
+              )
+
+          files = [
+              "P85_4opt3e_RealPhysicalDeficitJets.lean",
+              "P85_4opt3d_RealPhysicalMomentJets.lean",
+              "P85_3_GeneralPhysicalVarianceAndDeficitJets.lean"
+          ]
+
+          hashes = {
+              filename: hashlib.sha256(
+                  Path(filename).read_bytes()
+              ).hexdigest()
+              for filename in files
+          }
+
+          receipt = {
+              "checkpoint": "P85.4-OPT3-E",
+
+              "commit": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"],
+                  text=True
+              ).strip(),
+
+              "source_sha256": hashes,
+
+              "lean_compilation": True,
+
+              "axiom_audit": True,
+
+              "audited_theorems": {
+                  name: sorted(reports[name][0])
+                  for name in sorted(expected)
+              },
+
+              "physical_velocity_verified": True,
+
+              "physical_variance_verified": True,
+
+              "physical_deficit_verified": True,
+
+              "arbitrary_derivative_order_verified": True,
+
+              "eighth_derivative_verified": False,
+
+              "general_theorem_8_1_verified": False,
+
+              "doi_full_validation": False
+          }
+
+          Path("p85-opt3e-audit.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf8"
+          )
+
+          print(
+              "AUDITED_THEOREMS:",
+              len(expected)
+          )
+
+          print("OPT3E_AXIOM_AUDIT_PASS")
+          PY
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p85-opt3e-evidence
+          path: |
+            p85-opt3e.log
+            p85-opt3e-audit.json
+            P85_4opt3e_RealPhysicalDeficitJets.lean
+          if-no-files-found: warn
+
+      - name: Final checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s p85-opt3e-audit.json
+
+          echo "P85_4_OPT3E_COMPILATION_AND_AXIOM_AUDIT_PASS"
