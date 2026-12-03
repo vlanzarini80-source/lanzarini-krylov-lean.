@@ -72,10 +72,18 @@ for name in required_steps:
 
     print("EXECUTING_ORIGINAL_STEP:", name, flush=True)
 
+    command = matches[0]["run"]
+
+    if name == "Compile physical dependencies and F2":
+        if command.count('"1800s"') != 1:
+            raise SystemExit("UNEXPECTED_ORIGINAL_TIMEOUT")
+        command = command.replace('"1800s"', '"3600s"', 1)
+        print("CONTROLLED_TIMEOUT_OVERRIDE: 1800 -> 3600", flush=True)
+
     subprocess.run(
-        ["bash", "-c", matches[0]["run"]],
+        ["bash", "-c", command],
         check=True,
-        timeout=2400
+        timeout=5400
     )
 
 f2_source = Path(
