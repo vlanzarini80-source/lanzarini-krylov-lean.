@@ -1,0 +1,117 @@
+
+name: P85.5d Physical Eighth-Order Deficit Limit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/p75-centered-derivative
+    paths:
+      - P85_5d_PhysicalEighthOrderDeficitLimit.lean
+      - verify_p85_5d.py
+      - .github/workflows/p85-5d-physical-deficit-limit.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lean --version
+          lake --version
+
+          for attempt in 1 2 3; do
+            if lake exe cache get; then
+              exit 0
+            fi
+
+            rm -f \
+              "$HOME/.cache/mathlib/leantar-0.1.15.tar.gz"
+
+            sleep 15
+          done
+
+          exit 1
+
+      - name: Prepare verification environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 -m venv .p85-5d-venv
+
+          .p85-5d-venv/bin/pip install \
+            PyYAML==6.0.2
+
+      - name: Reproduce OPT3-F2 and verify physical deficit limit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          .p85-5d-venv/bin/python -u \
+            verify_p85_5d.py \
+            | tee p85-5d-execution.log
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p85-5d-verification-evidence
+          path: |
+            P85_5d_PhysicalEighthOrderDeficitLimit.lean
+            verify_p85_5d.py
+            p85-5d-execution.log
+            p85-5d-lean.log
+            p85-5d-audit.json
+            opt3f2-symbolic.log
+            opt3f2-lean.log
+            opt3f2-audit.json
+            opt3f2-theorems.txt
+            P85_4opt3f2_CorrectedExactPolynomialEvaluation.lean
+            generate_opt3f1.py
+          if-no-files-found: warn
+
+      - name: Final checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s p85-5d-audit.json
+          test -s opt3f2-audit.json
+
+          grep -q \
+            P85_5D_COMPILATION_PASS \
+            p85-5d-lean.log
+
+          grep -q \
+            P85_5D_AXIOM_AUDIT_PASS \
+            p85-5d-lean.log
+
+          grep -q \
+            P85_5D_PHYSICAL_DEFICIT_LIMIT_PASS \
+            p85-5d-lean.log
+
+          echo "P85_5D_FINAL_VERIFICATION_PASS"
