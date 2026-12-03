@@ -119,15 +119,17 @@ theorem p85_5b_general_normalized_limit
     simpa only [zero_add]
       using hpunct.add hc
 
+  have hmem :
+      ({0} : Set ℝ)ᶜ ∈
+        𝓝[≠] (0 : ℝ) :=
+    self_mem_nhdsWithin
+
   have heq :
       (fun t : ℝ =>
         (g t - c * t ^ n) / t ^ n + c)
       =ᶠ[𝓝[≠] (0 : ℝ)]
       (fun t : ℝ => g t / t ^ n) := by
-    filter_upwards [
-      self_mem_nhdsWithin :
-        {0}ᶜ ∈ 𝓝[≠] (0 : ℝ)]
-      with t ht
+    filter_upwards [hmem] with t ht
 
     have ht0 : t ≠ 0 := by
       simpa using ht
@@ -136,6 +138,11 @@ theorem p85_5b_general_normalized_limit
       pow_ne_zero n ht0
 
     field_simp [hpow] <;> ring
+
+  change Tendsto
+    (fun t : ℝ => g t / t ^ n)
+    (𝓝[≠] (0 : ℝ))
+    (𝓝 c)
 
   exact hadd.congr' heq
 
