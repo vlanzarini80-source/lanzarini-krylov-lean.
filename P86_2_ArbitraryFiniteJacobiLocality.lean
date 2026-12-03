@@ -53,10 +53,10 @@ theorem p86_2_first_path {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
     let j : Fin N := ⟨k, by omega⟩
     rw [pow_succ', Matrix.mul_apply, Finset.sum_eq_single j]
     · rw [ih j rfl, Fin.prod_univ_castSucc]
-      simp only [Fin.val_castSucc, Fin.val_last]
-      have he : (⟨k+1, by omega⟩ : Fin N) = i := Fin.ext (by omega)
-      rw [he]
-      exact mul_comm _ _
+      have he : (⟨k+1, by omega⟩ : Fin N) = i := Fin.ext hi.symm
+      change A i j * (∏ l : Fin k, A ⟨l.val+1, by omega⟩ ⟨l.val, by omega⟩) =
+        (∏ l : Fin k, A ⟨l.val+1, by omega⟩ ⟨l.val, by omega⟩) * A ⟨k+1, by omega⟩ j
+      rw [he, mul_comm]
     · intro l hl hne
       by_cases hlt : l.val < k
       · rw [hA i l (Or.inl (by omega)), zero_mul]
@@ -94,7 +94,8 @@ theorem p86_2_initial_jet_first (N : ℕ) (a b : Fin N → ℝ)
       intro he
       have hh := congrArg Fin.val he
       simp at hh
-    simp [jacobiComplex, jacobiReal, jacobiRealEntry, hn]
+    have hback : l.val + 1 + 1 ≠ l.val := by omega
+    simp [jacobiComplex, jacobiReal, jacobiRealEntry, hn, hback]
   simp_rw [hentry]
   rw [Finset.prod_mul_distrib]
   simp
