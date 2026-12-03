@@ -1,0 +1,113 @@
+
+name: P85.6a Physical Odd Jet Cancellation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/p75-centered-derivative
+    paths:
+      - P85_6a_PhysicalOddJetCancellation.lean
+      - verify_p85_6a.py
+      - .github/workflows/p85-6a-odd-jets.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lean --version
+          lake --version
+
+          for attempt in 1 2 3; do
+            if lake exe cache get; then
+              exit 0
+            fi
+
+            rm -f \
+              "$HOME/.cache/mathlib/leantar-0.1.15.tar.gz"
+
+            sleep 15
+          done
+
+          exit 1
+
+      - name: Prepare verification environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 -m venv .p85-6a-venv
+
+          .p85-6a-venv/bin/pip install \
+            PyYAML==6.0.2
+
+      - name: Verify physical odd jets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          .p85-6a-venv/bin/python -u \
+            verify_p85_6a.py \
+            | tee p85-6a-execution.log
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p85-6a-verification-evidence
+          path: |
+            P85_6a_PhysicalOddJetCancellation.lean
+            verify_p85_6a.py
+            P85_5c_PhysicalVarianceLimit.lean
+            P85_5d_PhysicalEighthOrderDeficitLimit.lean
+            p85-6a-execution.log
+            p85-6a-lean.log
+            p85-6a-audit.json
+            generate_opt3f1.py
+          if-no-files-found: warn
+
+      - name: Final checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s p85-6a-audit.json
+
+          grep -q \
+            P85_6A_COMPILATION_PASS \
+            p85-6a-lean.log
+
+          grep -q \
+            P85_6A_AXIOM_AUDIT_PASS \
+            p85-6a-lean.log
+
+          grep -q \
+            P85_6A_ODD_JETS_PASS \
+            p85-6a-lean.log
+
+          echo "P85_6A_FINAL_VERIFICATION_PASS"
