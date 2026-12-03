@@ -1,0 +1,477 @@
+
+name: P85.4 OPT3-F1 Incremental Exact Polynomial Evaluation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/p75-centered-derivative
+    paths:
+      - generate_opt3f1.py
+      - .github/workflows/p85-4-opt3f1-incremental.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lean --version
+          lake --version
+
+          for attempt in 1 2 3; do
+            if lake exe cache get; then
+              exit 0
+            fi
+
+            rm -f "$HOME/.cache/mathlib/leantar-0.1.15.tar.gz"
+
+            sleep 15
+          done
+
+          exit 1
+
+      - name: Install symbolic evaluator
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 -m venv .opt3f1-venv
+
+          .opt3f1-venv/bin/pip install \
+            sympy==1.13.3
+
+      - name: Generate exact polynomial identities
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          .opt3f1-venv/bin/python \
+            generate_opt3f1.py \
+            | tee opt3f1-symbolic.log
+
+          test -s opt3f1-theorems.txt
+
+          test -s \
+            P85_4opt3f1_IncrementalExactPolynomialEvaluation.lean
+
+      - name: Compile physical dependencies and F1
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 -u - <<'PY'
+          import os
+          import re
+          import hashlib
+          import subprocess
+          import time
+          from pathlib import Path
+
+          root = Path.cwd()
+
+          target = (
+              "P85_4opt3f1_"
+              "IncrementalExactPolynomialEvaluation"
+          )
+
+          out = root / ".opt3f1-build"
+          out.mkdir(exist_ok=True)
+
+          logfile = root / "opt3f1-lean.log"
+          logfile.write_text("", encoding="utf8")
+
+          def log(message):
+              print(message, flush=True)
+
+              with logfile.open(
+                  "a", encoding="utf8"
+              ) as handle:
+                  handle.write(message + "\n")
+
+          visited = set()
+          active = set()
+          order = []
+
+          def source(module):
+              return root / (
+                  module.replace(".", "/") + ".lean"
+              )
+
+          def visit(module):
+
+              if module.startswith("P79"):
+                  raise SystemExit(
+                      "FORBIDDEN_DEPENDENCY: " + module
+                  )
+
+              if module in visited:
+                  return
+
+              if module in active:
+                  raise SystemExit(
+                      "CYCLIC_IMPORT: " + module
+                  )
+
+              path = source(module)
+
+              if not path.is_file():
+                  raise SystemExit(
+                      "MISSING_SOURCE: " + module
+                  )
+
+              active.add(module)
+
+              for line in path.read_text(
+                  encoding="utf8"
+              ).splitlines():
+
+                  match = re.match(
+                      r"^\s*import\s+(.+?)\s*$",
+                      line
+                  )
+
+                  if not match:
+                      continue
+
+                  deps = match.group(1).split("--", 1)[0]
+
+                  for dep in deps.split():
+
+                      if dep.startswith("P79"):
+                          raise SystemExit(
+                              "FORBIDDEN_DEPENDENCY: "
+                              + dep
+                          )
+
+                      if source(dep).is_file():
+                          visit(dep)
+
+              active.remove(module)
+              visited.add(module)
+              order.append(module)
+
+          visit(target)
+
+          required = {
+              target,
+              "P85_4opt3e_RealPhysicalDeficitJets",
+              "P85_4opt3d_RealPhysicalMomentJets",
+              "P85_4opt3c_RealProbabilityJets",
+              "P85_4opt3b_RealPhaseSeparation",
+              "P85_4opt3a_InitialStateIsolation",
+              "P85_3_GeneralPhysicalVarianceAndDeficitJets",
+              "P85_2_GeneralPhysicalObservableJets",
+              "P85_1_GeneralPhysicalJetClosure",
+              "P80_1_TrueEvolutionJets"
+          }
+
+          if not required.issubset(visited):
+              raise SystemExit(
+                  "MISSING_DEPENDENCIES: "
+                  + str(sorted(required - visited))
+              )
+
+          env = os.environ.copy()
+
+          env["LEAN_PATH"] = str(out) + (
+              os.pathsep + env["LEAN_PATH"]
+              if env.get("LEAN_PATH")
+              else ""
+          )
+
+          log("LOCAL_DEPENDENCY_ORDER:")
+
+          for module in order:
+              log(module)
+
+          for module in order:
+
+              path = source(module)
+
+              artifact = out / (
+                  module.replace(".", "/") + ".olean"
+              )
+
+              artifact.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+
+              if artifact.exists():
+                  artifact.unlink()
+
+              log("COMPILING: " + module)
+
+              log(
+                  "SOURCE_SHA256: "
+                  + hashlib.sha256(
+                      path.read_bytes()
+                  ).hexdigest()
+              )
+
+              started = time.monotonic()
+
+              command = [
+                  "timeout",
+                  "--kill-after=5s",
+                  "1800s" if module == target else "180s",
+                  "lake",
+                  "env",
+                  "lean",
+                  "-o",
+                  str(artifact),
+                  str(path)
+              ]
+
+              fatal = False
+
+              with subprocess.Popen(
+                  command,
+                  env=env,
+                  text=True,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  bufsize=1
+              ) as process:
+
+                  for line in process.stdout:
+
+                      message = line.rstrip("\n")
+                      log(message)
+
+                      if (
+                          "sorryAx" in message
+                          or re.search(
+                              r"(?:^|:\s)error:",
+                              message
+                          )
+                          or re.search(
+                              r"warning:.*sorry",
+                              message,
+                              re.IGNORECASE
+                          )
+                      ):
+                          fatal = True
+
+                  code = process.wait()
+
+              log(f"EXIT_CODE: {code}")
+
+              log(
+                  "ELAPSED_SECONDS: "
+                  f"{time.monotonic()-started:.2f}"
+              )
+
+              if fatal or code != 0:
+                  raise SystemExit(
+                      "COMPILATION_FAILED: " + module
+                  )
+
+              if (
+                  not artifact.is_file()
+                  or artifact.stat().st_size == 0
+              ):
+                  raise SystemExit(
+                      "MISSING_OLEAN: " + module
+                  )
+
+              log("MODULE_PASS: " + module)
+
+          log("OPT3F1_COMPILATION_PASS")
+          PY
+
+      - name: Strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import re
+          import json
+          import hashlib
+          import subprocess
+          from pathlib import Path
+
+          log = Path(
+              "opt3f1-lean.log"
+          ).read_text(encoding="utf8")
+
+          names = Path(
+              "opt3f1-theorems.txt"
+          ).read_text(encoding="utf8").splitlines()
+
+          expected = {
+              "Lanzarini." + name
+              for name in names
+              if name.strip()
+          }
+
+          required = {
+              "Lanzarini.f1_variance_second",
+              "Lanzarini.f1_eighth_coefficient"
+          }
+
+          required.update(
+              f"Lanzarini.f1_F_base_{k}"
+              for k in range(9)
+          )
+
+          if not required.issubset(expected):
+              raise SystemExit(
+                  "MISSING_REQUIRED_THEOREMS"
+              )
+
+          allowed = {
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+          }
+
+          reports = {}
+
+          for name, body in re.findall(
+              r"(?m)^'([^'\n]+)' depends on axioms:"
+              r"\s*\[([^\]]*)\]",
+              log
+          ):
+
+              axioms = {
+                  item.strip()
+                  for item in body.split(",")
+                  if item.strip()
+              }
+
+              reports.setdefault(
+                  name, []
+              ).append(axioms)
+
+          for name in re.findall(
+              r"(?m)^'([^'\n]+)' does not depend on any axioms",
+              log
+          ):
+              reports.setdefault(
+                  name, []
+              ).append(set())
+
+          for name in expected:
+
+              if len(reports.get(name, [])) != 1:
+                  raise SystemExit(
+                      "MISSING_OR_DUPLICATE_AUDIT: "
+                      + name
+                  )
+
+          for name, entries in reports.items():
+
+              for axioms in entries:
+
+                  if axioms - allowed:
+                      raise SystemExit(
+                          "FORBIDDEN_AXIOMS: " + name
+                      )
+
+          if "sorryAx" in log:
+              raise SystemExit("SORRY_AXIOM_DETECTED")
+
+          if re.search(
+              r"warning:.*sorry",
+              log,
+              re.IGNORECASE
+          ):
+              raise SystemExit("SORRY_WARNING_DETECTED")
+
+          if "OPT3F1_COMPILATION_PASS" not in log:
+              raise SystemExit("COMPILATION_MARKER_MISSING")
+
+          source = Path(
+              "P85_4opt3f1_"
+              "IncrementalExactPolynomialEvaluation.lean"
+          )
+
+          receipt = {
+              "checkpoint": "P85.4-OPT3-F1",
+
+              "commit": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"],
+                  text=True
+              ).strip(),
+
+              "source_sha256": hashlib.sha256(
+                  source.read_bytes()
+              ).hexdigest(),
+
+              "generator_sha256": hashlib.sha256(
+                  Path("generate_opt3f1.py").read_bytes()
+              ).hexdigest(),
+
+              "lean_compilation": True,
+
+              "axiom_audit": True,
+
+              "audited_theorems": {
+                  name: sorted(reports[name][0])
+                  for name in sorted(expected)
+              },
+
+              "normalized_limit_verified": False,
+
+              "general_theorem_8_1_verified": False,
+
+              "doi_full_validation": False
+          }
+
+          Path("opt3f1-audit.json").write_text(
+              json.dumps(receipt, indent=2) + "\n",
+              encoding="utf8"
+          )
+
+          print("AUDITED_THEOREMS:", len(expected))
+          print("OPT3F1_AXIOM_AUDIT_PASS")
+          PY
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opt3f1-verification-evidence
+          path: |
+            opt3f1-symbolic.log
+            opt3f1-lean.log
+            opt3f1-audit.json
+            opt3f1-theorems.txt
+            generate_opt3f1.py
+            P85_4opt3f1_IncrementalExactPolynomialEvaluation.lean
+          if-no-files-found: warn
+
+      - name: Final checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s opt3f1-audit.json
+
+          echo "P85_4_OPT3F1_COMPILATION_AND_AXIOM_AUDIT_PASS"
