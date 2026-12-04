@@ -31,10 +31,9 @@ theorem p86_3e_q_sum (A B : ℝ) (n : ℕ) :
   induction n with
   | zero => simp [p86_3e_q]
   | succ n ih =>
-    rw [Finset.sum_range_succ]
-    push_cast
-    simp only [p86_3e_q] at *
-    nlinarith [ih]
+    rw [Finset.sum_range_succ, mul_add, ih]
+    simp only [p86_3e_q, Nat.cast_succ]
+    ring
 
 theorem p86_3e_prefix (c : ℕ → ℝ) (A B : ℝ) (r : ℕ)
     (h0 : c 0 = p86_3e_q A B 0)
