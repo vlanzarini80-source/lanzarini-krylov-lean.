@@ -35,6 +35,7 @@ theorem p86_3d_phase_bridge (N : ℕ) (b : Fin N → ℝ)
     · simp [h]
     · simp [h]
   | succ k ih =>
+    have hiN := i.isLt
     let z : Fin N := ⟨0, by omega⟩
     have hz (j : Fin N) : (j = z) ↔ j.val = 0 := by
       constructor
@@ -56,7 +57,8 @@ theorem p86_3d_phase_bridge (N : ℕ) (b : Fin N → ℝ)
       · by_cases hf : i.val+1 = j.val
         · have hb : j.val+1 ≠ i.val := by omega
           simp [jacobiComplex, jacobiReal, jacobiRealEntry, he, hf, hb]
-        · simp [jacobiComplex, jacobiReal, jacobiRealEntry, he, hf]
+        · by_cases hb : j.val+1 = i.val <;>
+            simp [jacobiComplex, jacobiReal, jacobiRealEntry, he, hf, hb]
     simp only [hs, mul_add, add_mul, Finset.sum_add_distrib]
     by_cases hu : i.val+1 < N
     · let u : Fin N := ⟨i.val+1, hu⟩
@@ -69,8 +71,15 @@ theorem p86_3d_phase_bridge (N : ℕ) (b : Fin N → ℝ)
       by_cases hl : i.val = 0
       · have hL (j : Fin N) : ¬ j.val+1 = i.val := by omega
         simp only [hL, if_false, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
-        simp [hl, u, p86_3c_walk, p86_3c_edge, show 1 < N by omega,
-          pow_succ, Complex.I_mul_I] <;> ring
+        have hEdge : p86_3c_edge N b 0 = b i := by
+          simpa only [hl] using p86_3d_edge_inside N b i hu
+        have hUv : u.val = 1 := by dsimp [u]; omega
+        rw [hl, hUv]
+        simp only [p86_3c_walk, hEdge, Complex.ofReal_mul, Complex.ofReal_neg, pow_zero, pow_one, one_mul]
+        calc
+          _ = (Complex.I * Complex.I) * (b i : ℂ) *
+            (p86_3c_walk (p86_3c_edge N b) k 1 : ℂ) := by ring
+          _ = _ := by rw [Complex.I_mul_I]; ring
       · let l : Fin N := ⟨i.val-1, by omega⟩
         have hL (j : Fin N) : (j.val+1 = i.val) ↔ j = l := by
           constructor
