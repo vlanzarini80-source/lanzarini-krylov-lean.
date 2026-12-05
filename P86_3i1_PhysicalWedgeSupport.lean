@@ -37,9 +37,7 @@ theorem p86_3i1_physical_wedge_support (N : ℕ) (b : Fin N → ℝ)
     · exact fun l hl => p86_3i1_u_support N b j l hl
     · exact fun l hl => p86_3h_z_zero N b i (l+1) (by omega)
     · omega
-  change _ - _ = (0 : ℂ)
-  rw [show _ = 0 from h₁, show _ = 0 from h₂]
-  ring
+  rw [h₁, h₂, sub_zero]
 
 #print axioms p86_3i1_u_support
 #print axioms p86_3i1_physical_wedge_support
