@@ -16,7 +16,8 @@ theorem p86_3i3b_bilateral (N : ℕ) (b : Fin N → ℝ) (i j : Fin N)
   have hs : ContDiff ℝ (⊤ : ℕ∞) f := p86_3i3_smooth N b i j
   have ht := taylor_isLittleO (f := f) (n := r+6)
     (x₀ := 0) (s := Set.univ) (convex_univ)
-    (Set.mem_univ 0) (hs.of_le (by simp)).contDiffOn
+    (Set.mem_univ 0) (hs.of_le (by
+      exact_mod_cast (show ((r+6 : ℕ) : ℕ∞) ≤ (⊤ : ℕ∞) from le_top))).contDiffOn
   simp only [nhdsWithin_univ, sub_zero] at ht
   have hp (t : ℝ) : taylorWithinEval f (r+6) Set.univ 0 t =
       ((iteratedDeriv (r+4) f 0) / ((r+4).factorial : ℂ)) * (t : ℂ)^(r+4) +
@@ -49,7 +50,7 @@ theorem p86_3i3b_bilateral (N : ℕ) (b : Fin N → ℝ) (i j : Fin N)
       ((r+6).factorial : ℂ)) * (t : ℂ)^(r+6)) =O[𝓝 0] (fun t : ℝ => t^(r+6)) := by
     apply Asymptotics.IsBigO.of_bound ‖(iteratedDeriv (r+6) f 0) / ((r+6).factorial : ℂ)‖
     filter_upwards [] with t
-    simp [norm_mul, norm_pow]
+    simp [norm_pow]
   rw [← he]
   exact ht.isBigO.add hc
 
