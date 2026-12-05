@@ -3,9 +3,11 @@ import P86_3i3_PhysicalWedgeParity
 namespace Lanzarini
 noncomputable section
 
+set_option maxHeartbeats 200000 in
+
 theorem p86_3i3_smooth (N : ℕ) (b : Fin N → ℝ) (i j : Fin N) :
     ContDiff ℝ (⊤ : ℕ∞) (p86_3i2_wedge N b i j 0) := by
-  apply contDiff_iff_iteratedDeriv.mpr
+  apply (contDiff_iff_iteratedDeriv (n := (⊤ : ℕ∞))).mpr
   constructor
   · intro k hk
     have h : iteratedDeriv k (p86_3i2_wedge N b i j 0) =
@@ -29,8 +31,5 @@ theorem p86_3i3_smooth (N : ℕ) (b : Fin N → ℝ) (i j : Fin N) :
       (fun l => if l.val = 0 then 1 else 0) i j k t).differentiableAt
 
 #print axioms p86_3i3_smooth
-#print taylorWithinEval
-#check iteratedDerivWithin_eq_iteratedDeriv
-#find ContDiff ℝ _ _ → Asymptotics.IsBigO _ _ _
 end
 end Lanzarini
