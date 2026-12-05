@@ -14,10 +14,14 @@ theorem p86_3i3b_bilateral (N : ℕ) (b : Fin N → ℝ) (i j : Fin N)
       =O[𝓝 0] (fun t : ℝ => t^(r+6)) := by
   let f := p86_3i2_wedge N b i j 0
   have hs : ContDiff ℝ (⊤ : ℕ∞) f := p86_3i3_smooth N b i j
+  have hall := (contDiff_iff_iteratedDeriv (n := (⊤ : ℕ∞))).mp hs
+  have hfinite : ContDiff ℝ ((r+6 : ℕ) : WithTop ℕ∞) f := by
+    apply (contDiff_iff_iteratedDeriv (n := ((r+6 : ℕ) : ℕ∞))).mpr
+    exact ⟨fun k _ => hall.1 k le_top,
+      fun k hk => hall.2 k (lt_of_lt_of_le hk le_top)⟩
   have ht := taylor_isLittleO (f := f) (n := r+6)
     (x₀ := 0) (s := Set.univ) (convex_univ)
-    (Set.mem_univ 0) (hs.of_le (by
-      exact_mod_cast (show ((r+6 : ℕ) : ℕ∞) ≤ (⊤ : ℕ∞) from le_top))).contDiffOn
+    (Set.mem_univ 0) hfinite.contDiffOn
   simp only [nhdsWithin_univ, sub_zero] at ht
   have hp (t : ℝ) : taylorWithinEval f (r+6) Set.univ 0 t =
       ((iteratedDeriv (r+4) f 0) / ((r+4).factorial : ℂ)) * (t : ℂ)^(r+4) +
