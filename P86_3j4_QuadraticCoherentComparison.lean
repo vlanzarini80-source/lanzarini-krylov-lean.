@@ -1,5 +1,7 @@
 import P86_3j3_ComparisonCentering
 
+open Filter Asymptotics
+open scoped Topology
 namespace Lanzarini
 noncomputable section
 
@@ -31,7 +33,7 @@ theorem p86_3j4_coherent_wedge (A B z K x y : ℝ) (i j : ℕ)
     (hK : (1-A*z^2)*K = (A+B)*z^2) :
     ((i:ℝ)-K)*x*(y*((j:ℝ)-(A*((j:ℝ)+1)+B)*z^2)) -
     ((j:ℝ)-K)*y*(x*((i:ℝ)-(A*((i:ℝ)+1)+B)*z^2)) = 0 := by
-  linear_combination ((j:ℝ)-(i:ℝ))*x*y*hK
+  linear_combination ((i:ℝ)-(j:ℝ))*x*y*hK
 
 -- A finite truncation agrees with an arbitrary formal edge sequence on the prefix.
 def p86_3j4_truncate (N : ℕ) (c : ℕ → ℝ) : Fin N → ℝ :=
@@ -55,6 +57,25 @@ theorem p86_3j4_truncate_terminal (N : ℕ) (c : ℕ → ℝ) (a : ℕ)
     p86_3c_edge N (p86_3j4_truncate N c) a = 0 :=
   p86_3c_terminal N _ a ha
 
+theorem p86_3j4_physical_prefix (N ell : ℕ) (b : Fin N → ℝ)
+    (c : ℕ → ℝ) (hN : ell < N)
+    (h : ∀ a < ell, p86_3c_edge N b a = c a) :
+    ∀ a < ell, p86_3c_edge N b a =
+      p86_3c_edge N (p86_3j4_truncate N c) a := by
+  intro a ha
+  rw [p86_3j4_truncate_prefix N ell c hN a ha, h a ha]
+
+theorem p86_3j4_physical_centering_bound (N ell : ℕ) (b : Fin N → ℝ)
+    (c : ℕ → ℝ) (hN : ell < N)
+    (h : ∀ a < ell, p86_3c_edge N b a = c a) :
+    (fun t : ℝ => ((p86_3h_K N b t -
+      p86_3h_K N (p86_3j4_truncate N c) t : ℝ) : ℂ)) =O[𝓝 0]
+      (fun t : ℝ => t^(2*ell+2)) :=
+  p86_3j3_centering_bound N b (p86_3j4_truncate N c) ell
+    (p86_3j4_physical_prefix N ell b c hN h)
+
+#print axioms p86_3j4_physical_prefix
+#print axioms p86_3j4_physical_centering_bound
 #print axioms p86_3j4_coherent_recurrence
 #print axioms p86_3j4_coherent_zero
 #print axioms p86_3j4_centered_velocity
