@@ -14,17 +14,20 @@ theorem p86_3j12_polynomial_chain (p : Polynomial ℝ) (g : PowerSeries ℝ)
     simp only [Polynomial.coe_add, Polynomial.derivative_add, PowerSeries.subst_add hs,
       map_add, hp, hq, add_mul]
   | monomial n a =>
+    have hc : (PowerSeries.C a : PowerSeries ℝ).subst g = PowerSeries.C a := by
+      rw [← PowerSeries.coe_substAlgHom hs]
+      exact (PowerSeries.substAlgHom hs).commutes a
     rw [← Polynomial.C_mul_X_pow_eq_monomial]
-    induction n with
-    | zero =>
-      simp [PowerSeries.subst_coe hs]
-    | succ n ih =>
-      simp only [pow_succ, ← mul_assoc, Polynomial.derivative_mul,
-        Polynomial.coe_add, Polynomial.coe_mul, PowerSeries.subst_add hs,
-        PowerSeries.subst_mul hs, PowerSeries.subst_X hs,
-        Polynomial.derivative_X, Polynomial.coe_one, mul_one,
-        PowerSeries.derivative_X]
-      rw [PowerSeries.derivativeFun_mul] <;> simp_all [smul_eq_mul] <;> ring
+    simp only [Polynomial.derivative_mul, Polynomial.derivative_C, zero_mul,
+      zero_add, Polynomial.derivative_X_pow, Polynomial.coe_mul,
+      Polynomial.coe_pow, Polynomial.coe_C, Polynomial.coe_X,
+      PowerSeries.subst_mul hs, PowerSeries.subst_pow hs,
+      PowerSeries.subst_X hs, hc]
+    rw [(PowerSeries.derivative ℝ).leibniz,
+      PowerSeries.derivative_C, smul_zero, add_zero,
+      (PowerSeries.derivative ℝ).leibniz_pow]
+    simp [nsmul_eq_mul, smul_eq_mul, ← PowerSeries.coe_substAlgHom hs]
+    <;> ring
 
 theorem p86_3j12_chain (f g : PowerSeries ℝ)
     (hg : PowerSeries.constantCoeff g = 0) :
