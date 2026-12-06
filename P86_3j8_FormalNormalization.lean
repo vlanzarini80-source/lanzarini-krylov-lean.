@@ -6,7 +6,9 @@ noncomputable section
 -- Coefficients of the reciprocal mass, constructed recursively.
 def p86_3j8_inverse (w : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
-  | n+1 => -∑ i ∈ Finset.range (n+1), w (n+1-i) * p86_3j8_inverse w i
+  | n+1 => -∑ i : Fin (n+1), w (n+1-i.val) * p86_3j8_inverse w i.val
+termination_by n => n
+decreasing_by exact i.isLt
 
 theorem p86_3j8_normalization (w : ℕ → ℝ) (hw : w 0 = 1) (n : ℕ) :
     (∑ i ∈ Finset.range (n+1), w (n-i)*p86_3j8_inverse w i) =
@@ -16,7 +18,7 @@ theorem p86_3j8_normalization (w : ℕ → ℝ) (hw : w 0 = 1) (n : ℕ) :
   | succ n =>
     rw [Finset.sum_range_succ]
     simp only [Nat.sub_self, hw, one_mul, Nat.succ_ne_zero, if_false]
-    rw [p86_3j8_inverse]
+    rw [p86_3j8_inverse, Fin.sum_univ_eq_sum_range]
     ring
 
 theorem p86_3j8_inverse_unique (w H : ℕ → ℝ) (hw : w 0 = 1)
