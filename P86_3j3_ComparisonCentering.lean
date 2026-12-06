@@ -82,6 +82,7 @@ theorem p86_3j3_taylor_tower (X : ℕ → ℝ → ℂ)
     rw [hp, norm_smul, norm_mul]
     simp only [norm_pow]
     ring_nf
+    exact le_rfl
   have he : (fun t : ℝ => X 0 t - taylorWithinEval (X 0) n Set.univ 0 t) +
       (fun t : ℝ => taylorWithinEval (X 0) n Set.univ 0 t) = X 0 := by
     funext t
@@ -94,6 +95,8 @@ theorem p86_3j3_amplitude_velocity (N : ℕ) (b d : Fin N → ℝ)
     (h : ∀ a < ell, p86_3c_edge N b a = p86_3c_edge N d a) :
     (fun t : ℝ => Z N b j s t - Z N d j s t) =O[𝓝 0]
       (fun t : ℝ => t^(2*ell+2-j.val-s)) := by
+  change (fun t : ℝ => Z N b j (0+s) t - Z N d j (0+s) t) =O[𝓝 0]
+    (fun t : ℝ => t^(2*ell+2-j.val-s))
   apply p86_3j3_taylor_tower (fun k t => Z N b j (k+s) t - Z N d j (k+s) t)
   · intro k t
     simpa [Z, p86_3h_z, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
