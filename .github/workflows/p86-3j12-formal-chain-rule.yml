@@ -1,0 +1,113 @@
+
+name: P86.3j.12 Complete Formal Chain Rule
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/p75-centered-derivative
+    paths:
+      - P86_3j12_CompleteChainRule.lean
+      - verify_p86_3j12.py
+      - .github/workflows/p86-3j12-formal-chain-rule.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          lean --version
+          lake --version
+
+          for attempt in 1 2 3; do
+            if lake exe cache get; then
+              exit 0
+            fi
+
+            rm -f \
+              "$HOME/.cache/mathlib/leantar-0.1.15.tar.gz"
+
+            sleep 15
+          done
+
+          exit 1
+
+      - name: Prepare verification environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 -m venv .p86-3j12-venv
+
+          .p86-3j12-venv/bin/pip install \
+            PyYAML==6.0.2
+
+      - name: Verify complete formal chain rule
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          .p86-3j12-venv/bin/python -u \
+            verify_p86_3j12.py \
+            | tee p86-3j12-execution.log
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p86-3j12-verification-evidence
+          path: |
+            P86_3j12_CompleteChainRule.lean
+            verify_p86_3j12.py
+            p86-3j12-execution.log
+            p86-3j12-lean.log
+            p86-3j12-audit.json
+            generate_opt3f1.py
+          if-no-files-found: warn
+
+      - name: Final checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s p86-3j12-audit.json
+
+          grep -q \
+            P86_3J12_COMPILATION_PASS \
+            p86-3j12-lean.log
+
+          grep -q \
+            P86_3J12_AXIOM_AUDIT_PASS \
+            p86-3j12-lean.log
+
+          grep -q \
+            P86_3J12_CHAIN_RULE_PASS \
+            p86-3j12-lean.log
+
+          echo "P86_3J12_FINAL_VERIFICATION_PASS"
