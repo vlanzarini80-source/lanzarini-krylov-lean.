@@ -30,14 +30,24 @@ theorem p86_3j5_moment_boundary (A B u : ℝ) (L : ℕ) :
     simp [p86_3j5_mass, p86_3j5_moment, p86_3j5_weight]
     <;> ring
   | succ L ih =>
-    unfold p86_3j5_mass p86_3j5_moment at *
-    rw [Finset.sum_range_succ, Finset.sum_range_succ]
-    push_cast
+    have hm : p86_3j5_moment A B u (L+1) =
+        p86_3j5_moment A B u L +
+          ((L:ℝ)+1)*p86_3j5_weight A B (L+1)*u^(L+1) := by
+      unfold p86_3j5_moment
+      rw [Finset.sum_range_succ]
+      push_cast <;> rfl
+    have hmass : p86_3j5_mass A B u (L+1) =
+        p86_3j5_mass A B u L + p86_3j5_weight A B (L+1)*u^(L+1) := by
+      unfold p86_3j5_mass
+      rw [Finset.sum_range_succ]
+    change (1-A*u)*p86_3j5_moment A B u (L+1) -
+      (A+B)*u*p86_3j5_mass A B u (L+1) =
+      -(((L+1:ℕ):ℝ)+1)*p86_3j5_weight A B (L+1+1)*u^(L+1+1)
+    rw [hm, hmass]
     have hs := p86_3j5_weight_step A B (L+1)
-    push_cast at hs
-    rw [show L+1+1 = L+1+1 by rfl]
-    simp only [pow_succ] at *
-    linear_combination ih - u^(L+1)*u*hs
+    push_cast at hs ⊢
+    rw [pow_succ u (L+1)]
+    linear_combination ih + u^(L+1)*u*hs
 
 theorem p86_3j5_normalized_center (A B u H : ℝ) (L : ℕ)
     (hn : H*p86_3j5_mass A B u L = 1) :
