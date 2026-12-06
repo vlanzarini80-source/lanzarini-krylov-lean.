@@ -104,6 +104,36 @@ theorem p86_3j3_amplitude_velocity (N : ℕ) (b d : Fin N → ℝ)
     rw [p86_3g_state_tower, p86_3g_state_tower,
       p86_3j2_physical_jet_agreement N b d ell (k+s) j h hj (by omega), sub_self]
 
+theorem p86_3j3_centering_bound (N : ℕ) (b d : Fin N → ℝ)
+    (ell : ℕ) (h : ∀ a < ell, p86_3c_edge N b a = p86_3c_edge N d a) :
+    (fun t : ℝ => ((p86_3h_K N b t - p86_3h_K N d t : ℝ) : ℂ)) =O[𝓝 0]
+      (fun t : ℝ => t^(2*ell+2)) := by
+  let X : ℕ → ℝ → ℂ := fun k t =>
+    ((p86_1_K N (fun _ => 0) b (fun i => if i.val = 0 then 1 else 0) k t -
+      p86_1_K N (fun _ => 0) d (fun i => if i.val = 0 then 1 else 0) k t : ℝ) : ℂ)
+  have hX (k : ℕ) (t : ℝ) : HasDerivAt (X k) (X (k+1) t) t := by
+    exact ((p86_1_K_step N (fun _ => 0) b (fun i => if i.val = 0 then 1 else 0) k t).sub
+      (p86_1_K_step N (fun _ => 0) d (fun i => if i.val = 0 then 1 else 0) k t)).ofReal_comp
+  have bridge (c : Fin N → ℝ) (k : ℕ) (t : ℝ) :
+      iteratedDeriv k (p86_3h_K N c) t =
+        p86_1_K N (fun _ => 0) c (fun i => if i.val = 0 then 1 else 0) k t := by
+    unfold p86_3h_K p86_1_K
+    rw [p85_2_moment_iteratedDeriv]
+  have hz (k : ℕ) (hk : k < 2*ell+2) : X k 0 = 0 := by
+    dsimp [X]
+    rw [← bridge b k 0, ← bridge d k 0, p86_3j3_centering_jet N b d ell k h hk, sub_self]
+    simp
+  have hb := p86_3j3_taylor_tower X hX (2*ell+2) hz
+  have he : X 0 = (fun t : ℝ => ((p86_3h_K N b t - p86_3h_K N d t : ℝ) : ℂ)) := by
+    funext t
+    dsimp [X]
+    rw [← bridge b 0 t, ← bridge d 0 t]
+    rfl
+  rw [he] at hb
+  exact hb
+
+#print axioms p86_3j3_centering_bound
+
 #print axioms p86_3j3_pair_agreement
 #print axioms p86_3j3_centering_jet
 #print axioms p86_3j3_taylor_tower
