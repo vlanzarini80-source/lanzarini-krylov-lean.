@@ -27,7 +27,7 @@ theorem p86_3j6_center_closed (A B : ℝ) (n : ℕ) :
 
 theorem p86_3j6_weight_unique (A B : ℝ) (w : ℕ → ℝ)
     (h0 : w 0 = 1)
-    (hs : ∀ n, ((n:ℝ)+1)*w (n+1) =
+    (hs : ∀ n : ℕ, ((n:ℝ)+1)*w (n+1) =
       (A*(n:ℝ)+A+B)*w n) :
     ∀ n, w n = p86_3j5_weight A B n := by
   intro n
