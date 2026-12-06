@@ -95,17 +95,18 @@ theorem p86_3j3_amplitude_velocity (N : ℕ) (b d : Fin N → ℝ)
     (h : ∀ a < ell, p86_3c_edge N b a = p86_3c_edge N d a) :
     (fun t : ℝ => Z N b j s t - Z N d j s t) =O[𝓝 0]
       (fun t : ℝ => t^(2*ell+2-j.val-s)) := by
-  change (fun t : ℝ => Z N b j (0+s) t - Z N d j (0+s) t) =O[𝓝 0]
-    (fun t : ℝ => t^(2*ell+2-j.val-s))
-  apply p86_3j3_taylor_tower (fun k t => Z N b j (k+s) t - Z N d j (k+s) t)
-  · intro k t
-    simpa [Z, p86_3h_z, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
-      (p85_2_z_hasDerivAt N (fun _ => 0) b (fun i => if i.val = 0 then 1 else 0) j (k+s) t).sub
-      (p85_2_z_hasDerivAt N (fun _ => 0) d (fun i => if i.val = 0 then 1 else 0) j (k+s) t)
-  · intro k hk
+  let X : ℕ → ℝ → ℂ := fun k t => Z N b j (s+k) t - Z N d j (s+k) t
+  have hX (k : ℕ) (t : ℝ) : HasDerivAt (X k) (X (k+1) t) t := by
+    simpa only [X, Nat.add_assoc] using
+      (p85_2_z_hasDerivAt N (fun _ => 0) b (fun i => if i.val = 0 then 1 else 0) j (s+k) t).sub
+      (p85_2_z_hasDerivAt N (fun _ => 0) d (fun i => if i.val = 0 then 1 else 0) j (s+k) t)
+  have hz (k : ℕ) (hk : k < 2*ell+2-j.val-s) : X k 0 = 0 := by
+    dsimp [X]
     unfold Z p86_3h_z
     rw [p86_3g_state_tower, p86_3g_state_tower,
-      p86_3j2_physical_jet_agreement N b d ell (k+s) j h hj (by omega), sub_self]
+      p86_3j2_physical_jet_agreement N b d ell (s+k) j h hj (by omega), sub_self]
+  have hb := p86_3j3_taylor_tower X hX (2*ell+2-j.val-s) hz
+  simpa only [X, Nat.add_zero] using hb
 
 theorem p86_3j3_centering_bound (N : ℕ) (b d : Fin N → ℝ)
     (ell : ℕ) (h : ∀ a < ell, p86_3c_edge N b a = p86_3c_edge N d a) :
