@@ -14,8 +14,9 @@ theorem p86_3j16_upper_first_row_bound (N : ℕ) (b : Fin N → ℝ)
     exact p86_3b_wedge_step N (fun _ => 0) b
       (fun l => if l.val = 0 then 1 else 0) i j k t
   · intro k hk
-    rw [← p86_3b_wedge_iterated]
-    exact p86_3j_upper_first_row N b i j r k hi hj (by omega)
+    have he := p86_3b_wedge_iterated N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) i j k 0
+    exact he.symm.trans (p86_3j_upper_first_row N b i j r k hi hj (by omega))
 
 theorem p86_3j16_diagonal_wedge (N : ℕ) (b : Fin N → ℝ)
     (i : Fin N) (k : ℕ) (t : ℝ) :
