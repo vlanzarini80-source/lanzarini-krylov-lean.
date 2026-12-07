@@ -117,6 +117,45 @@ theorem p86_3j15_wedge (A B : ℝ) (z h K : PowerSeries ℝ) (i j : ℕ)
       rw [p86_3j15_velocity A B z h j hz hh, p86_3j15_velocity A B z h i hz hh]
       linear_combination (C (i:ℝ)-C (j:ℝ))*(h*z^i)*(h*z^j)*hK
 
+
+theorem p86_3j15_h_unique (A B : ℝ) (h : PowerSeries ℝ)
+    (h0 : coeff 0 h = 1)
+    (hh : derivative ℝ h = -(C (A+B))*p86_3j15_z A*h) :
+    h = p86_3j15_h A B := by
+  apply p86_3j13_linear_unique (-(C (A+B))*p86_3j15_z A)
+  · simpa [p86_3j15_h, p86_3j10_linearSolution] using h0
+  · rw [hh, mul_comm]
+  · rw [p86_3j15_h_ode, mul_comm]
+
+theorem p86_3j15_amplitude_step (A B : ℝ) (z h : PowerSeries ℝ) (n : ℕ)
+    (hz : derivative ℝ z = 1-C A*z^2)
+    (hh : derivative ℝ h = -(C (A+B))*z*h) :
+    derivative ℝ (h*z^(n+1)) =
+      C ((n:ℝ)+1)*(h*z^n) -
+        C (A*((n:ℝ)+2)+B)*(h*z^(n+2)) := by
+  rw [(derivative ℝ).leibniz, (derivative ℝ).leibniz_pow, hz, hh]
+  simp [nsmul_eq_mul, smul_eq_mul, pow_succ, map_add, map_mul]
+  <;> ring
+
+theorem p86_3j15_terminal_step (A B : ℝ) (z h : PowerSeries ℝ) (n : ℕ)
+    (hz : derivative ℝ z = 1-C A*z^2)
+    (hh : derivative ℝ h = -(C (A+B))*z*h)
+    (ht : A*((n:ℝ)+2)+B = 0) :
+    derivative ℝ (h*z^(n+1)) = C ((n:ℝ)+1)*(h*z^n) := by
+  rw [p86_3j15_amplitude_step A B z h n hz hh, ht, map_zero, zero_mul, sub_zero]
+
+theorem p86_3j15_constructed_wedge (A B : ℝ) (i j : ℕ) :
+    ((C (i:ℝ)-p86_3j15_K A B)*(p86_3j15_h A B*(p86_3j15_z A)^i))*
+      derivative ℝ (p86_3j15_h A B*(p86_3j15_z A)^j) -
+    ((C (j:ℝ)-p86_3j15_K A B)*(p86_3j15_h A B*(p86_3j15_z A)^j))*
+      derivative ℝ (p86_3j15_h A B*(p86_3j15_z A)^i) = 0 :=
+  p86_3j15_wedge A B _ _ _ i j (p86_3j15_z_ode A)
+    (p86_3j15_h_ode A B) (p86_3j15_centering A B)
+
+#print axioms p86_3j15_h_unique
+#print axioms p86_3j15_amplitude_step
+#print axioms p86_3j15_terminal_step
+#print axioms p86_3j15_constructed_wedge
 #print axioms p86_3j15_z_ode
 #print axioms p86_3j15_z_unique
 #print axioms p86_3j15_h_ode
