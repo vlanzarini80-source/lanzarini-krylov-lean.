@@ -25,7 +25,7 @@ theorem p86_3j13_linear_unique (g y v : PowerSeries ℝ)
         ∑ i ∈ Finset.range (n+1), coeff (n-i) g * coeff i u := by
     have e := congrArg (coeff n) hu
     rw [PowerSeries.coeff_derivative, PowerSeries.coeff_mul] at e
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ] at e
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => coeff i u * coeff j g)] at e
     simpa [mul_comm] using e
   ext n
   exact p86_3j10_linear_unique (fun i => coeff i g)
@@ -45,8 +45,8 @@ theorem p86_3j13_amplitude_bridge (A B : ℝ) (z h H : PowerSeries ℝ)
   have hc (a : ℝ) : S (C a) = C a := S.commutes a
   have hx : S X = z^2 := PowerSeries.substAlgHom_X hs
   simp only [map_mul, map_sub, map_one, map_neg, hc, hx] at e
-  change (1-C A*z^2)*(derivative ℝ H).subst (z^2) =
-    -(C (A+B))*H.subst (z^2) at e
+  dsimp only [S] at e
+  rw [PowerSeries.coe_substAlgHom hs] at e
   apply p86_3j13_linear_unique (-(C (A+B))*z*2)
   · rw [p86_3j13_subst_constant H (z^2) hg, hH0]
     change constantCoeff (h^2) = 1
