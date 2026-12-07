@@ -134,7 +134,11 @@ theorem p86_3j15_amplitude_step (A B : ℝ) (z h : PowerSeries ℝ) (n : ℕ)
       C ((n:ℝ)+1)*(h*z^n) -
         C (A*((n:ℝ)+2)+B)*(h*z^(n+2)) := by
   rw [(derivative ℝ).leibniz, (derivative ℝ).leibniz_pow, hz, hh]
-  have htwo : C (2 : ℝ) = (2 : PowerSeries ℝ) := by norm_num
+  have htwo : C (2 : ℝ) = (2 : PowerSeries ℝ) := by
+    calc
+      C (2 : ℝ) = C (1 + 1 : ℝ) := by congr 1 <;> norm_num
+      _ = C (1 : ℝ) + C (1 : ℝ) := map_add C 1 1
+      _ = 2 := by rw [map_one]; exact one_add_one_eq_two
   simp [nsmul_eq_mul, smul_eq_mul, pow_succ, map_add, map_mul, htwo]
   <;> ring
 
