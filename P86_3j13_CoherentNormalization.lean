@@ -49,9 +49,8 @@ theorem p86_3j13_amplitude_bridge (A B : ℝ) (z h H : PowerSeries ℝ)
   rw [PowerSeries.coe_substAlgHom hs] at e
   apply p86_3j13_linear_unique (-(C (A+B))*z*2)
   · rw [p86_3j13_subst_constant H (z^2) hg, hH0]
-    change constantCoeff (h^2) = 1
-    have hc0 : constantCoeff h = 1 := hh0
-    simp [hc0]
+    rw [PowerSeries.coeff_zero_eq_constantCoeff_apply] at hh0 ⊢
+    rw [map_pow, hh0, one_pow]
   · rw [(derivative ℝ).leibniz_pow, hh]
     simp [nsmul_eq_mul, smul_eq_mul]
     <;> ring
@@ -59,7 +58,7 @@ theorem p86_3j13_amplitude_bridge (A B : ℝ) (z h H : PowerSeries ℝ)
     simp [nsmul_eq_mul, smul_eq_mul]
     calc
       _ = ((1-C A*z^2)*(derivative ℝ H).subst (z^2))*z*2 := by ring
-      _ = _ := by rw [e]; ring
+      _ = _ := by rw [e, map_add]; ring
 
 #print axioms p86_3j13_subst_constant
 #print axioms p86_3j13_linear_unique
