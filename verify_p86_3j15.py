@@ -236,7 +236,7 @@ for module in order:
 
 log("P86_3J15_COMPILATION_PASS")
 
-expected = {"Lanzarini.p86_3j15_z_ode","Lanzarini.p86_3j15_z_unique","Lanzarini.p86_3j15_h_ode","Lanzarini.p86_3j15_normalization","Lanzarini.p86_3j15_centering","Lanzarini.p86_3j15_velocity","Lanzarini.p86_3j15_wedge"}
+expected = {"Lanzarini.p86_3j15_z_ode","Lanzarini.p86_3j15_z_unique","Lanzarini.p86_3j15_h_ode","Lanzarini.p86_3j15_normalization","Lanzarini.p86_3j15_centering","Lanzarini.p86_3j15_velocity","Lanzarini.p86_3j15_wedge", "Lanzarini.p86_3j15_h_unique", "Lanzarini.p86_3j15_amplitude_step", "Lanzarini.p86_3j15_terminal_step", "Lanzarini.p86_3j15_constructed_wedge"}
 
 allowed = {
     "propext",
