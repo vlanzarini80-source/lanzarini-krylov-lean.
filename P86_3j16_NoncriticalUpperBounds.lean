@@ -23,6 +23,32 @@ theorem p86_3j16_diagonal_wedge (N : ℕ) (b : Fin N → ℝ)
     p86_3i2_wedge N b i i k t = 0 := by
   simp [p86_3i2_wedge, p86_3b_wedge]
 
+theorem p86_3j16_plucker_zero (N : ℕ) (b : Fin N → ℝ)
+    (i j l : Fin N) (t : ℝ)
+    (hi : p86_3i2_wedge N b l i 0 t = 0)
+    (hj : p86_3i2_wedge N b l j 0 t = 0)
+    (hl : p86_3b_u N (fun _ => 0) b
+      (fun k => if k.val = 0 then 1 else 0) l 0 t ≠ 0) :
+    p86_3i2_wedge N b i j 0 t = 0 := by
+  have e := p86_3j_physical_plucker N b i j l t
+  rw [hi, hj, mul_zero, mul_zero, sub_zero] at e
+  exact (mul_eq_zero.mp e).resolve_left hl
+
+theorem p86_3j16_zero_center_support (N : ℕ) (b : Fin N → ℝ)
+    (j : Fin N) (hj : j.val = 0) (k : ℕ) (hk : k < 2) :
+    p86_3b_u N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) j k 0 = 0 := by
+  have h0 := p86_3h_K_zero N b
+  have h1 := p86_3h_K_first N b
+  unfold p86_3h_K at h0 h1
+  rw [p85_2_moment_iteratedDeriv] at h0 h1
+  have he : k = 0 ∨ k = 1 := by omega
+  rcases he with rfl | rfl
+  · simp [p86_3b_u, p86_3b_product, p86_3b_center, hj, p86_1_K, ← h0]
+  · simp [p86_3b_u, p86_3b_product, p86_3b_center, hj, p86_1_K, ← h0, ← h1]
+
+#print axioms p86_3j16_plucker_zero
+#print axioms p86_3j16_zero_center_support
 #print axioms p86_3j16_upper_first_row_bound
 #print axioms p86_3j16_diagonal_wedge
 end
