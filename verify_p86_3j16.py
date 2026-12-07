@@ -236,7 +236,7 @@ for module in order:
 
 log("P86_3J16_COMPILATION_PASS")
 
-expected = {"Lanzarini.p86_3j16_upper_first_row_bound", "Lanzarini.p86_3j16_diagonal_wedge"}
+expected = {"Lanzarini.p86_3j16_upper_first_row_bound", "Lanzarini.p86_3j16_diagonal_wedge", "Lanzarini.p86_3j16_plucker_zero", "Lanzarini.p86_3j16_zero_center_support"}
 
 allowed = {
     "propext",
