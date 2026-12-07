@@ -24,10 +24,8 @@ theorem p86_3j15_z_ode (A : ℝ) :
   simp only [p86_3j15_z, PowerSeries.coeff_mk]
   rw [p86_3j15_zCoeff]
   have hn : (n:ℝ)+1 ≠ 0 := by positivity
-  rw [Fin.sum_univ_eq_sum_range]
-  push_cast
-  field_simp
-  <;> ring
+  rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => p86_3j15_zCoeff A i * p86_3j15_zCoeff A (n-i)) (n+1)]
+  exact div_mul_cancel₀ _ hn
 
 theorem p86_3j15_z_unique (A : ℝ) (z v : PowerSeries ℝ)
     (h0 : coeff 0 z = coeff 0 v)
@@ -41,8 +39,7 @@ theorem p86_3j15_z_unique (A : ℝ) (z v : PowerSeries ℝ)
     | succ k =>
       have e := congrArg (coeff k) hz
       have f := congrArg (coeff k) hv
-      simp only [PowerSeries.coeff_derivative, map_sub, PowerSeries.coeff_C_mul,
-        pow_two, PowerSeries.coeff_mul] at e f
+      rw [PowerSeries.coeff_derivative, map_sub, PowerSeries.coeff_C_mul, pow_two, PowerSeries.coeff_mul] at e f
       have hs : (∑ ij ∈ Finset.antidiagonal k, coeff ij.1 z * coeff ij.2 z) =
           ∑ ij ∈ Finset.antidiagonal k, coeff ij.1 v * coeff ij.2 v := by
         apply Finset.sum_congr rfl
@@ -118,7 +115,7 @@ theorem p86_3j15_wedge (A B : ℝ) (z h K : PowerSeries ℝ) (i j : ℕ)
         ((C (j:ℝ)-K)*(h*z^j))*(z*derivative ℝ (h*z^i)) := by ring
     _ = 0 := by
       rw [p86_3j15_velocity A B z h j hz hh, p86_3j15_velocity A B z h i hz hh]
-      linear_combination (C (j:ℝ)-C (i:ℝ))*(h*z^i)*(h*z^j)*hK
+      linear_combination (C (i:ℝ)-C (j:ℝ))*(h*z^i)*(h*z^j)*hK
 
 #print axioms p86_3j15_z_ode
 #print axioms p86_3j15_z_unique
