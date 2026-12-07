@@ -42,10 +42,23 @@ theorem p86_3j16_zero_center_support (N : ℕ) (b : Fin N → ℝ)
   have h1 := p86_3h_K_first N b
   unfold p86_3h_K at h0 h1
   rw [p85_2_moment_iteratedDeriv] at h0 h1
+  have K0 : p86_1_K N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) 0 0 = 0 := h0
+  have K1 : p86_1_K N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) 1 0 = 0 := h1
+  have C0 : p86_3b_center N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) j 0 0 = 0 := by
+    simp only [p86_3b_center, if_pos rfl, hj, K0, Nat.cast_zero,
+      Complex.ofReal_zero, sub_zero]
+  have C1 : p86_3b_center N (fun _ => 0) b
+      (fun l => if l.val = 0 then 1 else 0) j 1 0 = 0 := by
+    simp only [p86_3b_center, Nat.one_ne_zero, if_false, K1,
+      Complex.ofReal_zero, sub_zero]
   have he : k = 0 ∨ k = 1 := by omega
   rcases he with rfl | rfl
-  · simp [p86_3b_u, p86_3b_product, p86_3b_center, hj, p86_1_K, ← h0]
-  · simp [p86_3b_u, p86_3b_product, p86_3b_center, hj, p86_1_K, ← h0, ← h1]
+  · simp only [p86_3b_u, p86_3b_product, C0, zero_mul]
+  · simp only [p86_3b_u, p86_3b_product, Nat.zero_add, C0, C1,
+      zero_mul, add_zero]
 
 #print axioms p86_3j16_plucker_zero
 #print axioms p86_3j16_zero_center_support
