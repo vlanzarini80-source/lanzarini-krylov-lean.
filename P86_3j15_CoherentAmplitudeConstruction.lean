@@ -47,7 +47,7 @@ theorem p86_3j15_z_unique (A : ℝ) (z v : PowerSeries ℝ)
         have h := Finset.mem_antidiagonal.mp hij
         rw [ih ij.1 (by omega), ih ij.2 (by omega)]
       rw [hs] at e
-      have hn : (↑(k+1) : ℝ) ≠ 0 := by positivity
+      have hn : (k : ℝ) + 1 ≠ 0 := by positivity
       exact mul_right_cancel₀ hn (e.trans f.symm)
 
 def p86_3j15_h (A B : ℝ) : PowerSeries ℝ :=
@@ -134,7 +134,8 @@ theorem p86_3j15_amplitude_step (A B : ℝ) (z h : PowerSeries ℝ) (n : ℕ)
       C ((n:ℝ)+1)*(h*z^n) -
         C (A*((n:ℝ)+2)+B)*(h*z^(n+2)) := by
   rw [(derivative ℝ).leibniz, (derivative ℝ).leibniz_pow, hz, hh]
-  simp [nsmul_eq_mul, smul_eq_mul, pow_succ, map_add, map_mul]
+  have htwo : C (2 : ℝ) = (2 : PowerSeries ℝ) := by norm_num
+  simp [nsmul_eq_mul, smul_eq_mul, pow_succ, map_add, map_mul, htwo]
   <;> ring
 
 theorem p86_3j15_terminal_step (A B : ℝ) (z h : PowerSeries ℝ) (n : ℕ)
