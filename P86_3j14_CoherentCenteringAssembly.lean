@@ -29,16 +29,16 @@ theorem p86_3j14_weight_ode (A B : ℝ) :
 
 theorem p86_3j14_reciprocal (A B : ℝ) :
     p86_3j14_F A B * p86_3j14_F A (-2*A-B) = 1 := by
+  rw [mul_comm (p86_3j14_F A B) (p86_3j14_F A (-2*A-B))]
   ext n
   rw [PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => coeff i (p86_3j14_F A B) *
-        coeff j (p86_3j14_F A (-2*A-B)))]
+      (fun i j => coeff i (p86_3j14_F A (-2*A-B)) *
+        coeff j (p86_3j14_F A B))]
   simp only [p86_3j14_F, PowerSeries.coeff_mk]
-  rw [Finset.sum_range_reflect]
   have e := p86_3j8_coherent_mass_normalization A B n
   simp only [← p86_3j9_reciprocal_weight] at e
-  simpa [PowerSeries.coeff_one] using e
+  simpa [mul_comm, PowerSeries.coeff_one] using e
 
 theorem p86_3j14_normalization (A B : ℝ) (z h : PowerSeries ℝ)
     (hz0 : constantCoeff z = 0) (hh0 : coeff 0 h = 1)
