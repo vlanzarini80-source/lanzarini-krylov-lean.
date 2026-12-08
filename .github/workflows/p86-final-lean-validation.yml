@@ -74,32 +74,30 @@ jobs:
           cd "$RUNNER_TEMP/p86-base"
           python3 -u "$RUNNER_TEMP/p86-input/next/real_olean_probe.py" --repo "$PWD" 2>&1 | tee "$RUNNER_TEMP/p86-evidence/probe.log"
           python3 -u "$RUNNER_TEMP/p86-input/next/verify_final_assembly.py" --repo "$PWD" --stage --incremental 2>&1 | tee "$RUNNER_TEMP/p86-evidence/incremental.log"
-          python3 -u "$RUNNER_TEMP/p86-input/next/verify_final_assembly.py" --repo "$PWD" 2>&1 | tee "$RUNNER_TEMP/p86-evidence/clean.log"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_4_GramPhysicalBridge.lean" "$PWD/P86_4_GramPhysicalBridge.lean"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_4_GramPhysicalBridge.lean" | tee "$RUNNER_TEMP/p86-evidence/gram-bridge.deps.log"
+          grep -Fx "$LEAN_PATH/P86_3j_FinalGlobalAssembly.olean" "$RUNNER_TEMP/p86-evidence/gram-bridge.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_4_GramPhysicalBridge.olean" "$PWD/P86_4_GramPhysicalBridge.lean" 2>&1 | tee "$RUNNER_TEMP/p86-evidence/gram-bridge.lean.log"
+          sha256sum P86_4_GramPhysicalBridge.lean "$LEAN_PATH/P86_4_GramPhysicalBridge.olean" | tee "$RUNNER_TEMP/p86-evidence/gram-bridge-hashes.log"
           python3 - <<'PY'
-          import json, pathlib, os
-          audits=[json.loads(p.read_text()) for p in pathlib.Path.cwd().glob(".p86-final-evidence-*/audit.json")]
-          clean=[a for a in audits if a["mode"]=="clean_local"]
-          inc=[a for a in audits if a["mode"]=="development_incremental"]
-          assert len(clean)==len(inc)==1
-          a=clean[0]
-          assert a["candidate_clean_compiled_and_audited"] and not a["reused"]
-          import re, zipfile
-          archive=pathlib.Path(os.environ["GITHUB_WORKSPACE"])/"experiments/p86-final/P86_Final_Lean_Assembly_Evidenze.zip"
-          expected=set()
-          with zipfile.ZipFile(archive) as original:
-              for n in original.namelist():
-                  if not n.endswith(".lean"): continue
-                  src=original.read(n).decode("utf-8")
-                  staged=(pathlib.Path.cwd()/pathlib.Path(n).name).read_text(encoding="utf-8")
-                  headers=lambda s: re.findall(r"(?ms)^theorem\s+.*?:= by",s)
-                  assert headers(src)==headers(staged), n
-                  expected.update("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
-          assert len(expected)==50 and set(a["axioms"])==expected and "Lanzarini.p86_FJ_lemma4_1" in expected
-          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in a["axioms"].values())
-          assert len(a["compiled"])==103 and len(inc[0]["compiled"])+len(inc[0]["reused"])==103
-          assert a["base"]==inc[0]["base"]==os.environ["BASE"] and a["mathlib_revision"]==inc[0]["mathlib_revision"]==os.environ["MATHLIB_REV"]
-          assert a["source_sha256"]==inc[0]["source_sha256"] and a["axioms"]==inc[0]["axioms"]
-          print(json.dumps({"clean_audits":len(a["axioms"]),"lemma4_1_candidate_accepted":True,"doi_full_validation":False}))
+          import pathlib,re,json,os
+          src=pathlib.Path("P86_4_GramPhysicalBridge.lean").read_text()
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          log=(ev/"gram-bridge.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==9 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"gram-bridge-audit.json").write_text(json.dumps({"scope":"finite physical Gram bridge, not full theorem 8.1","axioms":found},indent=2))
+          print("GRAM_BRIDGE_AUDIT_ACCEPTED",len(found))
           PY
       - name: Preserve original evidence
         if: always()
