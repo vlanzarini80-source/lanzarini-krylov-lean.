@@ -97,8 +97,9 @@ theorem p86_D_physical_first_stay (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
       iteratedDeriv (m+1) (fun t : ℝ => jacobiState N (fun _ => 0) b t (p86_G_e0 z) i) 0 =
       (-Complex.I)^(m+1) * (a i : ℂ) * ∏ l : Fin i.val, (b ⟨l.val, by omega⟩ : ℂ) := by
   rw [p86_D_jet_entry, p86_D_jet_entry]
-  rw [p86_D_first_stay _ _ (p86_2_band_entry N a b)
-    (p86_2_band_entry N (fun _ => 0) b) m (p86_D_gen_agree N a b m ha) z hz i hi]
+  rw [p86_D_first_stay (p86_D_gen N a b) (p86_D_gen N (fun _ => 0) b)
+    (p86_2_band_entry N a b) (p86_2_band_entry N (fun _ => 0) b)
+    m (p86_D_gen_agree N a b m ha) z hz i hi]
   have hfirst : (p86_D_gen N (fun _ => 0) b ^ m) i z =
       (-Complex.I)^m * ∏ l : Fin i.val, (b ⟨l.val, by omega⟩ : ℂ) := by
     subst m
