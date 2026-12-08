@@ -35,6 +35,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/experiments/p86-final/fix_j17.py" "$RUNNER_TEMP/p86-input" "$RUNNER_TEMP/p86-evidence" | tee "$RUNNER_TEMP/p86-evidence/proof-patch.log"
+      - name: Apply exact proof-only correction from run 48050301984
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/experiments/p86-final/fix_plucker.py" "$RUNNER_TEMP/p86-input" "$RUNNER_TEMP/p86-evidence" | tee "$RUNNER_TEMP/p86-evidence/plucker-patch.log"
       - name: Restore Lean and Mathlib
         shell: bash
         run: |
