@@ -26,7 +26,8 @@ theorem p86_G_initial_mean (N : ℕ) (a b : Fin N → ℝ) (z : Fin N) :
     p76_energyMean N a b (p86_G_e0 z) = a z := by
   unfold p76_energyMean jacobiInner
   rw [Finset.sum_eq_single z]
-  · simp [p86_G_e0, p86_G_H_column, jacobiComplex, jacobiReal, jacobiRealEntry]
+  · rw [p86_G_H_column]
+    simp [p86_G_e0, jacobiComplex, jacobiReal, jacobiRealEntry]
   · intro j _ hj
     simp [p86_G_e0, hj]
   · simp
@@ -57,7 +58,7 @@ theorem p86_G_initial_variance (N : ℕ) (a b : Fin N → ℝ) (z : Fin N)
         simp [p86_G_e0, jacobiComplex, jacobiReal, jacobiRealEntry, hjz, hback, hf, hjo]
   unfold p76_energyVariance jacobiNormSq
   rw [Finset.sum_eq_single o]
-  · simp [hcenter, Complex.normSq_ofReal]
+  · simp [hcenter, Complex.normSq_ofReal, pow_two]
   · intro j _ hj
     simp [hcenter, hj]
   · simp
@@ -111,7 +112,7 @@ theorem p86_G_wedge_bridge (N : ℕ) (a b : Fin N → ℝ) (z : Fin N)
   have hm : p76_energyMean N a b (jacobiState N a b t (p86_G_e0 z)) = 0 := by
     rw [p77_2_energyMean_conserved, p86_G_initial_mean, ha]
   simp only [p86_3b_wedge, p86_3b_product, p86_G_u_bridge,
-    p86_G_velocity_bridge, krylovGramCoordinate, p76_centeredEnergy,
+    Nat.zero_add, p86_G_velocity_bridge, krylovGramCoordinate, p76_centeredEnergy,
     hm, Complex.ofReal_zero, zero_mul, sub_zero]
 
 #print axioms p86_G_initial_norm
