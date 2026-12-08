@@ -48,8 +48,9 @@ theorem p86_3j16_zero_center_support (N : ℕ) (b : Fin N → ℝ)
       (fun l => if l.val = 0 then 1 else 0) 1 0 = 0 := h1
   have C0 : p86_3b_center N (fun _ => 0) b
       (fun l => if l.val = 0 then 1 else 0) j 0 0 = 0 := by
-    simp only [p86_3b_center, if_pos rfl, hj, K0, Nat.cast_zero,
+    simp only [p86_3b_center, hj, K0, Nat.cast_zero,
       Complex.ofReal_zero, sub_zero]
+    rfl
   have C1 : p86_3b_center N (fun _ => 0) b
       (fun l => if l.val = 0 then 1 else 0) j 1 0 = 0 := by
     simp only [p86_3b_center, Nat.one_ne_zero, if_false, K1,
