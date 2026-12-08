@@ -30,6 +30,11 @@ jobs:
           (cd "$RUNNER_TEMP/p86-input"; sha256sum -c FINAL_SHA256SUMS) | tee "$RUNNER_TEMP/p86-evidence/manifest.log"
           git worktree add --detach "$RUNNER_TEMP/p86-base" "$BASE"
           test "$(git -C "$RUNNER_TEMP/p86-base" rev-parse HEAD)" = "$BASE"
+      - name: Apply exact proof-only correction from run 48048171480
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/experiments/p86-final/fix_j17.py" "$RUNNER_TEMP/p86-input" "$RUNNER_TEMP/p86-evidence" | tee "$RUNNER_TEMP/p86-evidence/proof-patch.log"
       - name: Restore Lean and Mathlib
         shell: bash
         run: |
@@ -84,6 +89,12 @@ jobs:
                   if f.is_file(): shutil.copy2(f,out/f.name)
           PY
           cd "$ev"
+          find . -name '*.lean.log' -type f -print0 | while IFS= read -r -d '' log; do
+            if grep -q '^EXIT_CODE=[1-9]' "$log"; then
+              echo "FAILED COMPILER LOG: $log"
+              cat "$log"
+            fi
+          done
           find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: always()
