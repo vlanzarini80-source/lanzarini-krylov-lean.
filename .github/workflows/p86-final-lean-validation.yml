@@ -99,6 +99,40 @@ jobs:
           (ev/"gram-bridge-audit.json").write_text(json.dumps({"scope":"finite physical Gram bridge, not full theorem 8.1","axioms":found},indent=2))
           print("GRAM_BRIDGE_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Diagonal perturbation locality and critical state jet
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_4_GramPhysicalBridge.lean | cut -d' ' -f1)" = "59c1df7c0aaa750cc5bfb918029d155f2fb513cd66f9bce993c17982fdd5f821"
+          test "$(sha256sum .p86-final-local-cache/P86_4_GramPhysicalBridge.olean | cut -d' ' -f1)" = "3c02162ee46a00d412afbfb9d32104d2474cbd17533f7958483d024ce6305b92"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_5_DiagonalPerturbationLocality.lean" .
+          cp P86_5_DiagonalPerturbationLocality.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_5_DiagonalPerturbationLocality.lean" | tee "$ev/diagonal.deps.log"
+          grep -Fx "$LEAN_PATH/P86_4_GramPhysicalBridge.olean" "$ev/diagonal.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_5_DiagonalPerturbationLocality.olean" "$PWD/P86_5_DiagonalPerturbationLocality.lean" 2>&1 | tee "$ev/diagonal.lean.log"
+          sha256sum P86_5_DiagonalPerturbationLocality.lean "$LEAN_PATH/P86_5_DiagonalPerturbationLocality.olean" | tee "$ev/diagonal-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_5_DiagonalPerturbationLocality.lean").read_text()
+          log=(ev/"diagonal.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==6 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"diagonal-audit.json").write_text(json.dumps({"scope":"diagonal locality and first changed state jet; not critical wedge or full theorem 8.1","axioms":found},indent=2))
+          print("DIAGONAL_LOCALITY_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
