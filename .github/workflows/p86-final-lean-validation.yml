@@ -45,6 +45,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$GITHUB_WORKSPACE/experiments/p86-final/fix_physical_centering.py" "$RUNNER_TEMP/p86-input" "$RUNNER_TEMP/p86-evidence" | tee "$RUNNER_TEMP/p86-evidence/physical-centering-patch.log"
+      - name: Apply exact proof-only correction from run 48099903561
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/experiments/p86-final/fix_global_assembly.py" "$RUNNER_TEMP/p86-input" "$RUNNER_TEMP/p86-evidence" | tee "$RUNNER_TEMP/p86-evidence/global-assembly-patch.log"
       - name: Restore Lean and Mathlib
         shell: bash
         run: |
@@ -78,7 +83,21 @@ jobs:
           assert len(clean)==len(inc)==1
           a=clean[0]
           assert a["candidate_clean_compiled_and_audited"] and not a["reused"]
-          assert len(a["axioms"])==50 and "Lanzarini.p86_FJ_lemma4_1" in a["axioms"]
+          import re, zipfile
+          archive=pathlib.Path(os.environ["GITHUB_WORKSPACE"])/"experiments/p86-final/P86_Final_Lean_Assembly_Evidenze.zip"
+          expected=set()
+          with zipfile.ZipFile(archive) as original:
+              for n in original.namelist():
+                  if not n.endswith(".lean"): continue
+                  src=original.read(n).decode("utf-8")
+                  staged=(pathlib.Path.cwd()/pathlib.Path(n).name).read_text(encoding="utf-8")
+                  headers=lambda s: re.findall(r"(?ms)^theorem\s+.*?:= by",s)
+                  assert headers(src)==headers(staged), n
+                  expected.update("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          assert len(expected)==50 and set(a["axioms"])==expected and "Lanzarini.p86_FJ_lemma4_1" in expected
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in a["axioms"].values())
+          assert len(a["compiled"])==103 and len(inc[0]["compiled"])+len(inc[0]["reused"])==103
+          assert a["base"]==inc[0]["base"]==os.environ["BASE"] and a["mathlib_revision"]==inc[0]["mathlib_revision"]==os.environ["MATHLIB_REV"]
           assert a["source_sha256"]==inc[0]["source_sha256"] and a["axioms"]==inc[0]["axioms"]
           print(json.dumps({"clean_audits":len(a["axioms"]),"lemma4_1_candidate_accepted":True,"doi_full_validation":False}))
           PY
