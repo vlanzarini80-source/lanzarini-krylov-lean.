@@ -61,11 +61,21 @@ theorem p86_H_product_transfer (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     · intro l h1 h2 h3
       exact p86_WZ_agree N a b m ha z j hz (l+1) (by omega)
   · by_cases hj : j.val = 0
-    · apply p86_W_product_agree _ _ _ _ i.val 0 k 0 0
+    · have hzero : p86_WZ N (fun _ => 0) b z j 1 0 = 0 := by
+        change p85_2_z N (fun _ => 0) b (p86_G_e0 z) j 1 0 = 0
+        rw [p86_A_init N z hz]
+        exact p86_3g_state_parity N b j 1 (by omega)
+      have hzeroa : p86_WZ N a b z j 1 0 = 0 :=
+        (p86_WZ_agree N a b m ha z j hz 1 (Or.inr (by omega))).trans hzero
+      apply p86_W_product_agree _ _ _ _ i.val 1 k 0 0
       · exact p86_A_u_support N a b z i hz
       · exact p86_A_u_support N (fun _ => 0) b z i hz
-      · intro l hl; omega
-      · intro l hl; omega
+      · intro l hl
+        have e : l = 0 := by omega
+        simpa only [e, Nat.zero_add] using hzeroa
+      · intro l hl
+        have e : l = 0 := by omega
+        simpa only [e, Nat.zero_add] using hzero
       · intro l h1 h2 h3
         exact p86_A_u_agree N a b m ha z i hz l (by omega) (by omega)
       · intro l h1 h2 h3
@@ -108,7 +118,11 @@ theorem p86_H_wedge_transfer (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
   have h2 := p86_H_product_transfer N a b m hm ha z j i hz (Ne.symm hne) k hk (by
     rcases hc with h | h
     · exact Or.inl h
-    · exact Or.inr (by intro e; rcases e with e | e; omega; exact h e))
+    · exact Or.inr (by
+        intro e
+        rcases e with e | e
+        · omega
+        · exact h ⟨e.2, e.1⟩))
   exact congrArg₂ (· - ·) h1 h2
 
 theorem p86_H_physical_transfer (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
