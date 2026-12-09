@@ -106,11 +106,11 @@ theorem p86_R_noncritical_square (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
     (fun t : ℝ => Complex.normSq (p86_3b_wedge N a b (p86_G_e0 z) i j 0 t))
       =O[𝓝 0] (fun t : ℝ => t^(2*r+10)) := by
   have hw := p86_S_global_noncritical N a b r ha hN h hb z i j hz hij hc hd
-  obtain ⟨C, hC⟩ := hw.exists_pos
+  obtain ⟨C, hpos, hC⟩ := hw.exists_pos
   apply Asymptotics.IsBigO.of_bound (C*C)
   filter_upwards [hC.bound] with t ht
   rw [Real.norm_eq_abs, abs_of_nonneg (Complex.normSq_nonneg _), ← Complex.sq_norm]
-  have hh := mul_le_mul ht ht (norm_nonneg _) (by positivity)
+  have hh := mul_le_mul ht ht (norm_nonneg _) (mul_nonneg (le_of_lt hpos) (norm_nonneg _))
   calc
     _ ≤ (C * ‖t^(r+5)‖)^2 := by simpa [pow_two] using hh
     _ = _ := by
@@ -123,11 +123,11 @@ theorem p86_R_scalar_square (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     (fun t : ℝ => (p86_S_inner N a b z 0 t).im^2) =O[𝓝 0]
       (fun t : ℝ => t^(4*m)) := by
   have hw := p86_S_scalar_bound N a b m hm ha z hz
-  obtain ⟨C,hC⟩ := hw.exists_pos
+  obtain ⟨C,hpos,hC⟩ := hw.exists_pos
   apply Asymptotics.IsBigO.of_bound (C*C)
   filter_upwards [hC.bound] with t ht
   rw [Complex.norm_real] at ht
-  have hh := mul_le_mul ht ht (norm_nonneg _) (by positivity)
+  have hh := mul_le_mul ht ht (norm_nonneg _) (mul_nonneg (le_of_lt hpos) (norm_nonneg _))
   rw [norm_pow]
   calc
     _ ≤ (C * ‖t^(2*m)‖)^2 := by simpa [pow_two] using hh
