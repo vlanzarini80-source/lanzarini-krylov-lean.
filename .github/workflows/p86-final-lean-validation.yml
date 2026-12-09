@@ -201,6 +201,40 @@ jobs:
           (ev/"physical-wedge-audit.json").write_text(json.dumps({"scope":"physical critical derivative and normalized Taylor coefficient; global hierarchy pending","axioms":found},indent=2))
           print("PHYSICAL_WEDGE_AUDIT_ACCEPTED",len(found))
           PY
+      - name: General diagonal wedge hierarchy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_6b_PhysicalCriticalWedge.lean | cut -d' ' -f1)" = "cbf7f534e52e72a25d10c6367d18771c62197f6d2f30b6b1bb9e68b1e472eb42"
+          test "$(sha256sum .p86-final-local-cache/P86_6b_PhysicalCriticalWedge.olean | cut -d' ' -f1)" = "fe1590e4a80cf8aa27ce46a1a2db79de6be162a72848f3e54ec60561ba40cb79"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_7_GeneralDiagonalWedgeHierarchy.lean" .
+          cp P86_7_GeneralDiagonalWedgeHierarchy.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_7_GeneralDiagonalWedgeHierarchy.lean" | tee "$ev/hierarchy.deps.log"
+          grep -Fx "$LEAN_PATH/P86_6b_PhysicalCriticalWedge.olean" "$ev/hierarchy.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_7_GeneralDiagonalWedgeHierarchy.olean" "$PWD/P86_7_GeneralDiagonalWedgeHierarchy.lean" 2>&1 | tee "$ev/hierarchy.lean.log"
+          sha256sum P86_7_GeneralDiagonalWedgeHierarchy.lean "$LEAN_PATH/P86_7_GeneralDiagonalWedgeHierarchy.olean" | tee "$ev/hierarchy-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_7_GeneralDiagonalWedgeHierarchy.lean").read_text()
+          log=(ev/"hierarchy.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==7 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"hierarchy-audit.json").write_text(json.dumps({"scope":"diagonal wedge transfer including zero site and terminal; final zero-diagonal hierarchy assembly pending","axioms":found},indent=2))
+          print("HIERARCHY_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
