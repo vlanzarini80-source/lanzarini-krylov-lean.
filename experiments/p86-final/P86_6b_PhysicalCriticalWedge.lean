@@ -60,10 +60,12 @@ theorem p86_A_u_first (N : ℕ) (b : Fin N → ℝ) (z i : Fin N)
     (hz : z.val = 0) :
     U N (fun _ => 0) b z i i.val 0 =
       (i.val : ℂ) * Z N (fun _ => 0) b z i i.val 0 := by
-  unfold U p86_3b_u
-  rw [p86_3i_product_leading _ _ 0 i.val i.val 0 0
-      (by intro l hl; omega) (p86_WZ_support N (fun _ => 0) b z i hz)
-      (by omega) (by omega) (by omega), p86_A_center_zero N b z i hz]
+  change P (C N (fun _ => 0) b z i) (Z N (fun _ => 0) b z i) i.val 0 0 0 = _
+  have h := p86_3i_product_leading (C N (fun _ => 0) b z i)
+    (Z N (fun _ => 0) b z i) 0 i.val i.val 0 0
+    (by intro l hl; omega) (p86_WZ_support N (fun _ => 0) b z i hz)
+    (by omega) (by omega) (by omega)
+  rw [h, p86_A_center_zero N b z i hz]
   simp
 
 theorem p86_A_u_delta_first (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
@@ -82,11 +84,14 @@ theorem p86_A_u_delta_first (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     · intro l hl; omega
     · omega
   rw [hc, zero_add]
-  rw [p86_3i_product_leading _ _ 0 (m+1) (m+1) 0 0
-    (by intro l hl; omega)
-    (by intro l hl; exact sub_eq_zero.mpr
-      (p86_WZ_agree N a b m ha z j hz l (Or.inl (by omega))))
-    (by omega) (by omega) (by omega), p86_A_center_zero N b z j hz]
+  have hs : ∀ l < m+1, D (Z N a b z j) (Z N (fun _ => 0) b z j) l 0 = 0 := by
+    intro l hl
+    exact sub_eq_zero.mpr (p86_WZ_agree N a b m ha z j hz l (Or.inl (by omega)))
+  have h := p86_3i_product_leading (C N (fun _ => 0) b z j)
+    (D (Z N a b z j) (Z N (fun _ => 0) b z j)) 0 (m+1) (m+1) 0 0
+    (by intro l hl; omega) hs (by omega) (by omega) (by omega)
+  change P (C N (fun _ => 0) b z j) (D (Z N a b z j) (Z N (fun _ => 0) b z j)) (m+1) 0 0 0 = _
+  rw [h, p86_A_center_zero N b z j hz]
   simp [hj]
 
 theorem p86_A_wedge_delta (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
@@ -116,19 +121,24 @@ theorem p86_A_wedge_delta (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     · omega
   have h3 : P (U N (fun _ => 0) b z i) (fun l => DY (l+1))
       (m+1) 0 0 0 = ((m+1 : ℕ) : ℂ) * X 1 0 * DY (m+1) 0 := by
-    rw [p86_3i_product_leading _ _ 1 m (m+1) 0 0
-      (by intro l hl; exact p86_A_u_support N (fun _ => 0) b z i hz l (by omega))
-      (by intro l hl; exact sub_eq_zero.mpr
-        (p86_WZ_agree N a b m ha z j hz (l+1) (Or.inl (by omega))))
-      (by omega) (by omega) (by omega)]
+    have hs : ∀ l < m, DY (l+1) 0 = 0 := by
+      intro l hl
+      exact sub_eq_zero.mpr (p86_WZ_agree N a b m ha z j hz (l+1) (Or.inl (by omega)))
+    have hu0 : ∀ l < 1, U N (fun _ => 0) b z i l 0 = 0 := by
+      intro l hl
+      exact p86_A_u_support N (fun _ => 0) b z i hz l (by omega)
+    rw [p86_3i_product_leading (U N (fun _ => 0) b z i) (fun l => DY (l+1))
+      1 m (m+1) 0 0 hu0 hs (by omega) (by omega) (by omega)]
     have hu := p86_A_u_first N b z i hz
     rw [hi] at hu
     simp [hu, X]
   have h4 : P DU (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 =
       (m : ℂ) * DY (m+1) 0 * X 1 0 := by
-    rw [p86_3i_product_leading _ _ (m+1) 0 (m+1) 0 0
-      (by intro l hl; exact sub_eq_zero.mpr
-        (p86_A_u_agree N a b m ha z j hz l (by omega) (Or.inl (by omega))))
+    have hs : ∀ l < m+1, DU l 0 = 0 := by
+      intro l hl
+      exact sub_eq_zero.mpr (p86_A_u_agree N a b m ha z j hz l (by omega) (Or.inl (by omega)))
+    rw [p86_3i_product_leading DU (fun l => Z N a b z i (l+1))
+      (m+1) 0 (m+1) 0 0 hs
       (by intro l hl; omega) (by omega) (by omega) (by omega)]
     have hu := p86_A_u_delta_first N a b m hm ha z j hz hj
     have hx := p86_WZ_agree N a b m ha z i hz 1 (Or.inl (by omega))
@@ -162,13 +172,16 @@ theorem p86_A_critical_derivative (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
   rw [hzero, sub_zero] at hd
   rw [p86_3b_wedge_iterated, hd]
   have hx : Z N (fun _ => 0) b z i 1 0 = -Complex.I * (b z : ℂ) := by
-    rw [p86_WZ_entry, ← p86_D_jet_entry, ← hi]
-    rw [p86_2_initial_jet_first N (fun _ => 0) b z i hz]
-    simp [hi, Fin.prod_univ_one, show (⟨0, by omega⟩ : Fin N) = z from Fin.ext (by omega)]
+    change p86_WZ N (fun _ => 0) b z i 1 0 = _
+    rw [p86_WZ_entry N (fun _ => 0) b z i 1]
+    simp [p86_D_gen, pow_one, jacobiComplex, jacobiReal, jacobiRealEntry,
+      show i ≠ z by intro e; have := congrArg Fin.val e; omega,
+      show i.val+1 ≠ z.val by omega, show z.val+1 = i.val by omega]
   have hy : D (Z N a b z j) (Z N (fun _ => 0) b z j) (m+1) 0 =
       (-Complex.I)^(m+1) * (a j : ℂ) * ∏ l : Fin j.val, (b ⟨l.val, by omega⟩ : ℂ) := by
-    change Z N a b z j (m+1) 0 - Z N (fun _ => 0) b z j (m+1) 0 = _
-    rw [p86_WZ_entry, p86_WZ_entry, ← p86_D_jet_entry, ← p86_D_jet_entry]
+    change p86_WZ N a b z j (m+1) 0 - p86_WZ N (fun _ => 0) b z j (m+1) 0 = _
+    rw [p86_WZ_entry N a b z j (m+1), p86_WZ_entry N (fun _ => 0) b z j (m+1),
+      ← p86_D_jet_entry N a b z j (m+1), ← p86_D_jet_entry N (fun _ => 0) b z j (m+1)]
     exact p86_D_physical_first_stay N a b m ha z j hz hj
   rw [hx, hy, pow_succ]
   ring
