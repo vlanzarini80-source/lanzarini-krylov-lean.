@@ -108,27 +108,9 @@ theorem p86_S_zero_state_phase (N : ℕ) (b : Fin N → ℝ) (z j : Fin N)
     (hz : z.val = 0) (k : ℕ) :
     ∃ x : ℝ, p86_WZ N (fun _ => 0) b z j k 0 =
       (-Complex.I)^j.val * (x : ℂ) := by
-  by_cases hp : k % 2 = j.val % 2
-  · have h := p86_3g_state_tower N b j k
-    rw [p86_3d_phase_bridge] at h
-    change p85_2_z N (fun _ => 0) b (p86_G_e0 z) j k 0 = _
-    rw [p86_A_init N z hz, h]
-    by_cases hk : k < j.val
-    · have hzero := p86_3g_state_zero N b j k hk
-      rw [h] at hzero
-      exact ⟨0, by simpa using hzero⟩
-    · obtain ⟨d, hd⟩ : ∃ d : ℕ, k = j.val+2*d := by
-        exact ⟨(k-j.val)/2, by omega⟩
-      rw [hd, pow_add, pow_mul]
-      refine ⟨(-1:ℝ)^d * _, ?_⟩
-      push_cast
-      have hi : (-Complex.I)^2 = -1 := by simp [pow_two, Complex.I_mul_I]
-      rw [hi]
-      ring
-  · refine ⟨0, ?_⟩
-    change p85_2_z N (fun _ => 0) b (p86_G_e0 z) j k 0 = _
-    rw [p86_A_init N z hz, p86_3g_state_parity N b j k hp]
-    simp
+  refine ⟨p86_3c_walk (p86_3c_edge N b) k j.val, ?_⟩
+  change p85_2_z N (fun _ => 0) b (p86_G_e0 z) j k 0 = _
+  rw [p86_A_init N z hz, p86_3g_state_tower, p86_3d_phase_bridge]
 
 theorem p86_S_zero_u_phase (N : ℕ) (b : Fin N → ℝ) (z j : Fin N)
     (hz : z.val = 0) (k : ℕ) :
