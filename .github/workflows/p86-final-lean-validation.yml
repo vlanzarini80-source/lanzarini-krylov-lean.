@@ -167,6 +167,40 @@ jobs:
           (ev/"wedge-audit.json").write_text(json.dumps({"scope":"jet transfer, centering and abstract critical algebra; physical wedge assembly pending","axioms":found},indent=2))
           print("WEDGE_TRANSFER_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Physical critical wedge assembly
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_6_CriticalDiagonalWedge.lean | cut -d' ' -f1)" = "df53044b35bb25cdcf82e81aba8a26096e189e5d0b0d827b1d7f9c0707e19531"
+          test "$(sha256sum .p86-final-local-cache/P86_6_CriticalDiagonalWedge.olean | cut -d' ' -f1)" = "33fe86478e56bcabc34b4bb450e97dc76c49186ce731e8f7c5569107f3f13d93"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_6b_PhysicalCriticalWedge.lean" .
+          cp P86_6b_PhysicalCriticalWedge.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_6b_PhysicalCriticalWedge.lean" | tee "$ev/physical-wedge.deps.log"
+          grep -Fx "$LEAN_PATH/P86_6_CriticalDiagonalWedge.olean" "$ev/physical-wedge.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_6b_PhysicalCriticalWedge.olean" "$PWD/P86_6b_PhysicalCriticalWedge.lean" 2>&1 | tee "$ev/physical-wedge.lean.log"
+          sha256sum P86_6b_PhysicalCriticalWedge.lean "$LEAN_PATH/P86_6b_PhysicalCriticalWedge.olean" | tee "$ev/physical-wedge-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_6b_PhysicalCriticalWedge.lean").read_text()
+          log=(ev/"physical-wedge.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==9 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"physical-wedge-audit.json").write_text(json.dumps({"scope":"physical critical derivative and normalized Taylor coefficient; global hierarchy pending","axioms":found},indent=2))
+          print("PHYSICAL_WEDGE_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
