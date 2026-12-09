@@ -8,7 +8,6 @@ private abbrev C (N : ℕ) (a b : Fin N → ℝ) (z i : Fin N) :=
   p86_3b_center N a b (p86_G_e0 z) i
 private abbrev U (N : ℕ) (a b : Fin N → ℝ) (z i : Fin N) :=
   p86_3b_u N a b (p86_G_e0 z) i
-private abbrev P := p86_3b_product
 private abbrev D (X Y : ℕ → ℝ → ℂ) := fun k t => X k t - Y k t
 
 theorem p86_A_init (N : ℕ) (z : Fin N) (hz : z.val = 0) :
@@ -60,7 +59,7 @@ theorem p86_A_u_first (N : ℕ) (b : Fin N → ℝ) (z i : Fin N)
     (hz : z.val = 0) :
     U N (fun _ => 0) b z i i.val 0 =
       (i.val : ℂ) * Z N (fun _ => 0) b z i i.val 0 := by
-  change P (C N (fun _ => 0) b z i) (Z N (fun _ => 0) b z i) i.val 0 0 0 = _
+  change p86_3b_product (C N (fun _ => 0) b z i) (Z N (fun _ => 0) b z i) i.val 0 0 0 = _
   have h := p86_3i_product_leading (C N (fun _ => 0) b z i)
     (Z N (fun _ => 0) b z i) 0 i.val i.val 0 0
     (by intro l hl; omega) (p86_WZ_support N (fun _ => 0) b z i hz)
@@ -73,16 +72,17 @@ theorem p86_A_u_delta_first (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     (z j : Fin N) (hz : z.val = 0) (hj : j.val = m) :
     D (U N a b z j) (U N (fun _ => 0) b z j) (m+1) 0 =
       (m : ℂ) * D (Z N a b z j) (Z N (fun _ => 0) b z j) (m+1) 0 := by
-  change P (C N a b z j) (Z N a b z j) (m+1) 0 0 0 -
-    P (C N (fun _ => 0) b z j) (Z N (fun _ => 0) b z j) (m+1) 0 0 0 = _
+  change p86_3b_product (C N a b z j) (Z N a b z j) (m+1) 0 0 0 -
+    p86_3b_product (C N (fun _ => 0) b z j) (Z N (fun _ => 0) b z j) (m+1) 0 0 0 = _
   rw [p86_W_product_sub]
-  have hc : P (D (C N a b z j) (C N (fun _ => 0) b z j))
+  have hc : p86_3b_product (D (C N a b z j) (C N (fun _ => 0) b z j))
       (Z N a b z j) (m+1) 0 0 0 = 0 := by
     apply p86_3g_product_zero _ _ (m+2) 0
     · intro l hl
       exact sub_eq_zero.mpr (p86_W_center_agree N a b m ha z j hz l (by omega))
     · intro l hl; omega
     · omega
+  simp only [D] at hc
   rw [hc, zero_add]
   have hs : ∀ l < m+1, D (Z N a b z j) (Z N (fun _ => 0) b z j) l 0 = 0 := by
     intro l hl
@@ -90,7 +90,7 @@ theorem p86_A_u_delta_first (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
   have h := p86_3i_product_leading (C N (fun _ => 0) b z j)
     (D (Z N a b z j) (Z N (fun _ => 0) b z j)) 0 (m+1) (m+1) 0 0
     (by intro l hl; omega) hs (by omega) (by omega) (by omega)
-  change P (C N (fun _ => 0) b z j) (D (Z N a b z j) (Z N (fun _ => 0) b z j)) (m+1) 0 0 0 = _
+  change p86_3b_product (C N (fun _ => 0) b z j) (D (Z N a b z j) (Z N (fun _ => 0) b z j)) (m+1) 0 0 0 = _
   rw [h, p86_A_center_zero N b z j hz]
   simp [hj]
 
@@ -105,21 +105,21 @@ theorem p86_A_wedge_delta (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
   let Y := Z N (fun _ => 0) b z j
   let DY := D (Z N a b z j) Y
   let DU := D (U N a b z j) (U N (fun _ => 0) b z j)
-  have h1 : P (D (U N a b z i) (U N (fun _ => 0) b z i))
+  have h1 : p86_3b_product (D (U N a b z i) (U N (fun _ => 0) b z i))
       (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 = 0 := by
     apply p86_3g_product_zero _ _ (2*m) 0
     · intro l hl
       exact sub_eq_zero.mpr (p86_A_u_agree N a b m ha z i hz l (by omega) (by omega))
     · intro l hl; omega
     · omega
-  have h2 : P (U N (fun _ => 0) b z j)
+  have h2 : p86_3b_product (U N (fun _ => 0) b z j)
       (fun l t => Z N a b z i (l+1) t - X (l+1) t) (m+1) 0 0 0 = 0 := by
     apply p86_3g_product_zero _ _ m (2*m-1)
     · intro l hl; exact p86_A_u_support N (fun _ => 0) b z j hz l (by omega)
     · intro l hl
       exact sub_eq_zero.mpr (p86_WZ_agree N a b m ha z i hz (l+1) (Or.inr (by omega)))
     · omega
-  have h3 : P (U N (fun _ => 0) b z i) (fun l => DY (l+1))
+  have h3 : p86_3b_product (U N (fun _ => 0) b z i) (fun l => DY (l+1))
       (m+1) 0 0 0 = ((m+1 : ℕ) : ℂ) * X 1 0 * DY (m+1) 0 := by
     have hs : ∀ l < m, DY (l+1) 0 = 0 := by
       intro l hl
@@ -132,7 +132,7 @@ theorem p86_A_wedge_delta (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     have hu := p86_A_u_first N b z i hz
     rw [hi] at hu
     simp [hu, X]
-  have h4 : P DU (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 =
+  have h4 : p86_3b_product DU (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 =
       (m : ℂ) * DY (m+1) 0 * X 1 0 := by
     have hs : ∀ l < m+1, DU l 0 = 0 := by
       intro l hl
@@ -145,15 +145,22 @@ theorem p86_A_wedge_delta (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
     simp [DU, DY, Y, X, hu, hx]
   unfold p86_3b_wedge
   rw [show
-    P (U N a b z i) (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 -
-    P (U N a b z j) (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 -
-    (P (U N (fun _ => 0) b z i) (fun l => Y (l+1)) (m+1) 0 0 0 -
-     P (U N (fun _ => 0) b z j) (fun l => X (l+1)) (m+1) 0 0 0) =
-    (P (U N a b z i) (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 -
-     P (U N (fun _ => 0) b z i) (fun l => Y (l+1)) (m+1) 0 0 0) -
-    (P (U N a b z j) (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 -
-     P (U N (fun _ => 0) b z j) (fun l => X (l+1)) (m+1) 0 0 0) by ring]
-  rw [p86_W_product_sub, p86_W_product_sub, h1, h2, h3, h4]
+    p86_3b_product (U N a b z i) (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 -
+    p86_3b_product (U N a b z j) (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 -
+    (p86_3b_product (U N (fun _ => 0) b z i) (fun l => Y (l+1)) (m+1) 0 0 0 -
+     p86_3b_product (U N (fun _ => 0) b z j) (fun l => X (l+1)) (m+1) 0 0 0) =
+    (p86_3b_product (U N a b z i) (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 -
+     p86_3b_product (U N (fun _ => 0) b z i) (fun l => Y (l+1)) (m+1) 0 0 0) -
+    (p86_3b_product (U N a b z j) (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 -
+     p86_3b_product (U N (fun _ => 0) b z j) (fun l => X (l+1)) (m+1) 0 0 0) by ring]
+  rw [p86_W_product_sub, p86_W_product_sub]
+  change p86_3b_product (D (U N a b z i) (U N (fun _ => 0) b z i))
+      (fun l => Z N a b z j (l+1)) (m+1) 0 0 0 +
+    p86_3b_product (U N (fun _ => 0) b z i) (fun l => DY (l+1)) (m+1) 0 0 0 -
+    (p86_3b_product DU (fun l => Z N a b z i (l+1)) (m+1) 0 0 0 +
+      p86_3b_product (U N (fun _ => 0) b z j)
+        (fun l t => Z N a b z i (l+1) t - X (l+1) t) (m+1) 0 0 0) = _
+  rw [h1, h2, h3, h4]
   change 0 + ((m+1 : ℕ) : ℂ) * X 1 0 * DY (m+1) 0 -
     ((m : ℂ) * DY (m+1) 0 * X 1 0 + 0) = X 1 0 * DY (m+1) 0
   push_cast
