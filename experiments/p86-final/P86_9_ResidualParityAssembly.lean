@@ -114,7 +114,7 @@ theorem p86_R_noncritical_square (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
   calc
     _ ≤ (C * ‖t^(r+5)‖)^2 := by simpa [pow_two] using hh
     _ = _ := by
-      rw [show 2*r+10 = (r+5)+(r+5) by omega, pow_add, norm_mul]
+      rw [show 2*r+10 = (r+5)+(r+5) by omega, pow_add t (r+5) (r+5), norm_mul]
       ring
 
 theorem p86_R_scalar_square (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
