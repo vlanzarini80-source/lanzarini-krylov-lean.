@@ -100,8 +100,7 @@ theorem p86_T_diag_expansion (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
 -- Exact square coefficient, independent of the value of the amplitude.
 theorem p86_T_monomial_square (c : ℂ) (n : ℕ) (t : ℝ) :
     Complex.normSq (c * (t : ℂ)^n) = Complex.normSq c * t^(2*n) := by
-  rw [Complex.normSq_mul, map_pow, Complex.normSq_ofReal, ← pow_mul]
-  congr 1
+  rw [Complex.normSq_mul, map_pow, Complex.normSq_ofReal, ← pow_two t, ← pow_mul]
 
 -- The leading coefficient of a normalized quotient is determined by
 -- algebra, once the denominator is nonzero.
