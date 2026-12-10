@@ -303,6 +303,40 @@ jobs:
           (ev/"residual-audit.json").write_text(json.dumps({"scope":"physical residual parity, exact assembly and noncritical square bounds; dominant coefficient normalization pending","axioms":found},indent=2))
           print("RESIDUAL_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Critical Taylor expansion and normalization
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_9_ResidualParityAssembly.lean | cut -d' ' -f1)" = "8497aaa012eb6fb6eae2a96032c684da6912fe68dbe6c62b7a7f0752e8433f39"
+          test "$(sha256sum .p86-final-local-cache/P86_9_ResidualParityAssembly.olean | cut -d' ' -f1)" = "459e6069e7191c6c1cdf86f103f66e87d2af92ff74444d909505d63a871fef26"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_10_CriticalTaylorAssembly.lean" .
+          cp P86_10_CriticalTaylorAssembly.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_10_CriticalTaylorAssembly.lean" | tee "$ev/final-taylor.deps.log"
+          grep -Fx "$LEAN_PATH/P86_9_ResidualParityAssembly.olean" "$ev/final-taylor.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_10_CriticalTaylorAssembly.olean" "$PWD/P86_10_CriticalTaylorAssembly.lean" 2>&1 | tee "$ev/final-taylor.lean.log"
+          sha256sum P86_10_CriticalTaylorAssembly.lean "$LEAN_PATH/P86_10_CriticalTaylorAssembly.olean" | tee "$ev/final-taylor-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_10_CriticalTaylorAssembly.lean").read_text()
+          log=(ev/"final-taylor.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==5 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"final-taylor-audit.json").write_text(json.dumps({"scope":"critical amplitude Taylor expansions and exact normalization identity; final residual sum and variance pending","axioms":found},indent=2))
+          print("FINAL_TAYLOR_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
