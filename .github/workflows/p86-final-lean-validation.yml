@@ -337,6 +337,40 @@ jobs:
           (ev/"final-taylor-audit.json").write_text(json.dumps({"scope":"critical amplitude Taylor expansions and exact normalization identity; final residual sum and variance pending","axioms":found},indent=2))
           print("FINAL_TAYLOR_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Physical variance and odd jets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_10_CriticalTaylorAssembly.lean | cut -d' ' -f1)" = "de381c66552e8f4885d47c1521a00e5698cccee463f554561764fa5aebdd28ca"
+          test "$(sha256sum .p86-final-local-cache/P86_10_CriticalTaylorAssembly.olean | cut -d' ' -f1)" = "36f0e33849fbbddea0a917c1ec873d0930d13eb83388a6ef835c0b033c85f3dc"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_11_PhysicalVarianceParity.lean" .
+          cp P86_11_PhysicalVarianceParity.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_11_PhysicalVarianceParity.lean" | tee "$ev/variance-parity.deps.log"
+          grep -Fx "$LEAN_PATH/P86_10_CriticalTaylorAssembly.olean" "$ev/variance-parity.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_11_PhysicalVarianceParity.olean" "$PWD/P86_11_PhysicalVarianceParity.lean" 2>&1 | tee "$ev/variance-parity.lean.log"
+          sha256sum P86_11_PhysicalVarianceParity.lean "$LEAN_PATH/P86_11_PhysicalVarianceParity.olean" | tee "$ev/variance-parity-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_11_PhysicalVarianceParity.lean").read_text()
+          log=(ev/"variance-parity.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==6 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"variance-parity-audit.json").write_text(json.dumps({"scope":"physical initial variance jets and general odd-jet cancellation; asymptotic assembly pending","axioms":found},indent=2))
+          print("VARIANCE_PARITY_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
