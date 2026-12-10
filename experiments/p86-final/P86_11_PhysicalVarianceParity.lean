@@ -48,10 +48,10 @@ theorem p86_F_initial_moment (N : ℕ) (a b : Fin N → ℝ)
   · have hu : u.val = 1 := rfl
     have h0 := p86_WZ_support N a b z u hz 0 (by omega)
     have h1 : p86_WZ N a b z u 1 0 = -Complex.I * (b z : ℂ) := by
-      have hh := p86_2_initial_jet_first N a b z u hz
-      rw [hu] at hh
-      rw [p85_1_component_iteratedDeriv] at hh
-      simpa [p86_WZ, p86_G_e0, Fin.prod_univ_one, hz, Fin.ext_iff] using hh
+      rw [p86_WZ_entry N a b z u 1]
+      simp [p86_D_gen, pow_one, jacobiComplex, jacobiReal, jacobiRealEntry,
+        show u ≠ z by intro e; have := congrArg Fin.val e; omega,
+        show u.val+1 ≠ z.val by omega, show z.val+1 = u.val by omega]
     change w u * (p85_2_pairJet (p86_WZ N a b z u)
       (p86_WZ N a b z u) k 0 0 0).re = _
     interval_cases k <;> simp [p85_2_pairJet, h0, h1, Complex.mul_re,
