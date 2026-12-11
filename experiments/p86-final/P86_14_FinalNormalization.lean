@@ -24,10 +24,12 @@ theorem p86_M_normalize (R V : ℝ → ℝ) (b A : ℝ) (n : ℕ)
   apply IsBigO.of_bound ((E+|A/b^2| * C)/(b^4/2))
   filter_upwards [hCv.bound.filter_mono nhdsWithin_le_nhds,
     hEr.bound.filter_mono nhdsWithin_le_nhds, hs.filter_mono nhdsWithin_le_nhds, hn] with t ht hR hsmall hne
-  have h1 : |t| ≤ 1 := by
-    exact le_trans (le_of_lt (by simpa [Real.norm_eq_abs] using hsmall)) (min_le_left _ _)
-  have h2 : |t| ≤ b^2/(2*C) := by
-    exact le_trans (le_of_lt (by simpa [Real.norm_eq_abs] using hsmall)) (min_le_right _ _)
+  have hsmall' : |t| < d := by
+    simpa only [Real.norm_eq_abs] using hsmall
+  have hd1 : d ≤ 1 := min_le_left _ _
+  have hd2 : d ≤ b^2/(2*C) := min_le_right _ _
+  have h1 : |t| ≤ 1 := (le_of_lt hsmall').trans hd1
+  have h2 : |t| ≤ b^2/(2*C) := (le_of_lt hsmall').trans hd2
   have h3 : C* |t| ≤ b^2/2 := by
     have hh := (le_div_iff₀ (show 0 < 2*C by positivity)).mp h2
     linarith
