@@ -97,6 +97,7 @@ theorem p86_N_diag_real (N : ℕ) (a b : Fin N → ℝ) (r : ℕ) (z : Fin N) :
     rw [map_prod]
     simp only [Complex.normSq_ofReal]
     rw [← Finset.prod_pow]
+    simp only [pow_two]
   · simp [p86_N_diag,h]
 
 theorem p86_N_explicit_residual (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
