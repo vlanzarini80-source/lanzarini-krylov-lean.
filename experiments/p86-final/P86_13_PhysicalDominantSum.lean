@@ -16,7 +16,7 @@ def p86_L_coeff (N : ℕ) (a b : Fin N → ℝ) (r : ℕ) (z i j : Fin N) : ℂ 
   if i.val = 1 ∧ j.val = r+2 then
     ((-Complex.I)^(r+3) * (-2 * (p86_3c_edge N b 0 : ℂ) *
       (p86_3c_B (p86_3c_edge N b) (r+2) : ℂ) *
-      (p86_3i2_omega N b r : ℂ)) / ((r+4).factorial : ℂ)
+      (p86_3i2_omega N b r : ℂ))) / ((r+4).factorial : ℂ)
   else if i.val = 1 ∧ j.val = r+3 then
     ((-Complex.I)^(r+5) * (b z : ℂ) * (a j : ℂ) *
       ∏ l : Fin j.val, (b ⟨l.val, by omega⟩ : ℂ)) / ((r+4).factorial : ℂ)
