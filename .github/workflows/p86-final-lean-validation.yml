@@ -405,6 +405,40 @@ jobs:
           (ev/"asymptotic-assembly-audit.json").write_text(json.dumps({"scope":"physical variance Taylor expansion and finite square sum estimates; final quotient pending","axioms":found},indent=2))
           print("ASYMPTOTIC_ASSEMBLY_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Physical dominant residual sum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_12_AsymptoticAssembly.lean | cut -d' ' -f1)" = "4175eee7836e1d2e6a7b47dde8af872a504cbb6887101982627a01e49ed85c40"
+          test "$(sha256sum .p86-final-local-cache/P86_12_AsymptoticAssembly.olean | cut -d' ' -f1)" = "e468c613bdd912533c18d3c87e0dc0da87c2183232c674ce93e00de92cddb21d"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_13_PhysicalDominantSum.lean" .
+          cp P86_13_PhysicalDominantSum.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_13_PhysicalDominantSum.lean" | tee "$ev/dominant-sum.deps.log"
+          grep -Fx "$LEAN_PATH/P86_12_AsymptoticAssembly.olean" "$ev/dominant-sum.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_13_PhysicalDominantSum.olean" "$PWD/P86_13_PhysicalDominantSum.lean" 2>&1 | tee "$ev/dominant-sum.lean.log"
+          sha256sum P86_13_PhysicalDominantSum.lean "$LEAN_PATH/P86_13_PhysicalDominantSum.olean" | tee "$ev/dominant-sum-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_13_PhysicalDominantSum.lean").read_text()
+          log=(ev/"dominant-sum.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==4 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"dominant-sum-audit.json").write_text(json.dumps({"scope":"actual physical residual leading sum and terminal coordinate exclusion; even remainder and quotient pending","axioms":found},indent=2))
+          print("DOMINANT_SUM_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
