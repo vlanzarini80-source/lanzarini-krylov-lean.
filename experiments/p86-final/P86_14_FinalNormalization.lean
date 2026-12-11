@@ -21,28 +21,28 @@ theorem p86_M_normalize (R V : ℝ → ℝ) (b A : ℝ) (n : ℕ)
     simpa only [Metric.mem_ball, dist_zero_right] using ht
   have hn : ∀ᶠ t : ℝ in 𝓝[≠] 0, t ≠ 0 :=
     eventually_mem_nhdsWithin
-  apply IsBigO.of_bound ((E+|A/b^2|*C)/(b^4/2))
+  apply IsBigO.of_bound ((E+|A/b^2| * C)/(b^4/2))
   filter_upwards [hCv.bound.filter_mono nhdsWithin_le_nhds,
     hEr.bound.filter_mono nhdsWithin_le_nhds, hs.filter_mono nhdsWithin_le_nhds, hn] with t ht hR hsmall hne
   have h1 : |t| ≤ 1 := by
     exact le_trans (le_of_lt (by simpa [Real.norm_eq_abs] using hsmall)) (min_le_left _ _)
   have h2 : |t| ≤ b^2/(2*C) := by
     exact le_trans (le_of_lt (by simpa [Real.norm_eq_abs] using hsmall)) (min_le_right _ _)
-  have h3 : C*|t| ≤ b^2/2 := by
+  have h3 : C* |t| ≤ b^2/2 := by
     have hh := (le_div_iff₀ (show 0 < 2*C by positivity)).mp h2
     linarith
-  have ht2 : |t|^2 = t^2 := sq_abs t
-  have ht4 : |t|^4 = t^4 := by rw [show (4:ℕ)=2*2 by decide, pow_mul, ht2, ← pow_mul]
+  have ht2 : |t| ^ 2 = t^2 := sq_abs t
+  have ht4 : |t| ^ 4 = t^4 := by rw [show (4:ℕ)=2*2 by decide, pow_mul, ht2, ← pow_mul]
   simp only [Real.norm_eq_abs, abs_pow] at ht hR ⊢
-  have hsmall4 : C*|t|^4 ≤ b^2/2*t^2 := by
-    have hh : C*|t|^2 ≤ b^2/2 := by
+  have hsmall4 : C* |t| ^ 4 ≤ b^2/2*t^2 := by
+    have hh : C* |t| ^ 2 ≤ b^2/2 := by
       calc
-        C*|t|^2 = (C*|t|)*|t| := by ring
-        _ ≤ C*|t| := mul_le_of_le_one_right (by positivity) h1
+        C* |t| ^ 2 = (C* |t|)* |t| := by ring
+        _ ≤ C* |t| := mul_le_of_le_one_right (by positivity) h1
         _ ≤ _ := h3
     calc
-      C*|t|^4 = (C*|t|^2)*|t|^2 := by ring
-      _ ≤ (b^2/2)*|t|^2 := mul_le_mul_of_nonneg_right hh (by positivity)
+      C* |t| ^ 4 = (C* |t| ^ 2)* |t| ^ 2 := by ring
+      _ ≤ (b^2/2)* |t| ^ 2 := mul_le_mul_of_nonneg_right hh (by positivity)
       _ = _ := by rw [ht2]
   have hV : b^2/2*t^2 ≤ V t := by
     have hh := (abs_le.mp (ht.trans hsmall4)).1
@@ -53,10 +53,10 @@ theorem p86_M_normalize (R V : ℝ → ℝ) (b A : ℝ) (n : ℕ)
     abs_of_nonneg (by positivity : 0 ≤ b^2*V t)]
   apply (div_le_iff₀ (show 0 < b^2*V t by positivity)).2
   have hnum : |(R t - A*t^(n+2)) - (A/b^2)*t^n*(V t-b^2*t^2)|
-      ≤ (E+|A/b^2|*C)*|t|^(n+4) := by
+      ≤ (E+|A/b^2| * C)* |t| ^ (n+4) := by
     calc
       _ ≤ |R t - A*t^(n+2)| + |(A/b^2)*t^n*(V t-b^2*t^2)| := abs_sub _ _
-      _ ≤ E*|t|^(n+4) + |A/b^2|*|t|^n*(C*|t|^4) := by
+      _ ≤ E* |t| ^ (n+4) + |A/b^2| * |t| ^ n*(C* |t| ^ 4) := by
         rw [abs_mul, abs_mul, abs_pow]
         exact add_le_add hR (mul_le_mul_of_nonneg_left ht (by positivity))
       _ = _ := by rw [pow_add]; ring
@@ -66,7 +66,7 @@ theorem p86_M_normalize (R V : ℝ → ℝ) (b A : ℝ) (n : ℕ)
       _ = b^2*(b^2/2*t^2) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hV (by positivity)
   calc
-    _ = ((E+|A/b^2|*C)/(b^4/2))*|t|^(n+2)*(b^4/2*t^2) := by
+    _ = ((E+|A/b^2| * C)/(b^4/2))* |t| ^ (n+2)*(b^4/2*t^2) := by
       rw [show n+4 = (n+2)+2 by omega, pow_add, ht2]
       field_simp [hb]
       <;> ring
