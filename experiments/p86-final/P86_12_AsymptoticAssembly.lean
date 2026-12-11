@@ -53,7 +53,7 @@ theorem p86_J_square_expansion (W : ℝ → ℂ) (c : ℂ) (n : ℕ)
   apply IsBigO.of_bound (C*(C+2*‖c‖))
   have hsmall : ∀ᶠ t : ℝ in 𝓝 0, ‖t‖ ≤ 1 := by
     filter_upwards [Metric.ball_mem_nhds (0:ℝ) zero_lt_one] with t ht
-    simpa [Metric.mem_ball, dist_zero_right] using le_of_lt ht
+    exact le_of_lt (by simpa only [Metric.mem_ball, dist_zero_right] using ht)
   filter_upwards [hb.bound, hsmall] with t ht hs
   rw [← p86_T_monomial_square c n t]
   rw [Real.norm_eq_abs, ← Complex.sq_norm, ← Complex.sq_norm, sq_sub_sq, abs_mul]
@@ -70,10 +70,13 @@ theorem p86_J_square_expansion (W : ℝ → ℂ) (c : ℂ) (n : ℕ)
     have hh := ht.trans (mul_le_mul_of_nonneg_left hp hC.le)
     linarith
   rw [abs_of_nonneg (by positivity : 0 ≤ ‖W t‖ + ‖c*(t:ℂ)^n‖)]
+  change (‖W t‖ + ‖c*(t:ℂ)^n‖) * |‖W t‖ - ‖c*(t:ℂ)^n‖| ≤ C*(C+2*‖c‖)*‖t^(2*n+1)‖
   calc
-    _ ≤ (C*‖t‖^(n+1))*((C+2*‖c‖)*‖t‖^n) :=
-      mul_le_mul (he.trans ht) hsum (by positivity) (by positivity)
-    _ = _ := by rw [norm_pow, show 2*n+1 = (n+1)+n by omega, pow_add]; ring
+    _ ≤ ((C+2*‖c‖)*‖t‖^n)*(C*‖t‖^(n+1)) :=
+      mul_le_mul hsum (he.trans ht) (abs_nonneg _) (by positivity)
+    _ = C*(C+2*‖c‖)*‖t^(2*n+1)‖ := by
+      rw [norm_pow, show 2*n+1 = n+(n+1) by omega, pow_add]
+      ring
 
 theorem p86_J_sum_expansion {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ)
     (c : ι → ℝ) (n : ℕ)
@@ -82,7 +85,10 @@ theorem p86_J_sum_expansion {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ
       =O[𝓝 0] (fun t : ℝ => t^(n+1)) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty =>
+    apply IsBigO.of_bound 0
+    filter_upwards [] with t
+    simp
   | @insert i s hi ih =>
     have h1 := h i (Finset.mem_insert_self i s)
     have h2 := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
