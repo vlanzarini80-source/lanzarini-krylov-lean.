@@ -473,6 +473,40 @@ jobs:
           (ev/"final-normalization-audit.json").write_text(json.dumps({"scope":"general asymptotic quotient and physical residual error parity; explicit coefficient and strengthened remainder pending","axioms":found},indent=2))
           print("FINAL_NORMALIZATION_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Explicit physical dominant coefficient
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_14_FinalNormalization.lean | cut -d' ' -f1)" = "e9a8041f417bf2f8ae4bc3cace9fb9b3db0e21acb1533bfacc4440718b7a945a"
+          test "$(sha256sum .p86-final-local-cache/P86_14_FinalNormalization.olean | cut -d' ' -f1)" = "0a09805d4a3deee5891f97f1a8789b6a23cf2f4190b1c118e54079cdd057c9c9"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_15_ExplicitCoefficient.lean" .
+          cp P86_15_ExplicitCoefficient.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_15_ExplicitCoefficient.lean" | tee "$ev/explicit-coefficient.deps.log"
+          grep -Fx "$LEAN_PATH/P86_14_FinalNormalization.olean" "$ev/explicit-coefficient.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_15_ExplicitCoefficient.olean" "$PWD/P86_15_ExplicitCoefficient.lean" 2>&1 | tee "$ev/explicit-coefficient.lean.log"
+          sha256sum P86_15_ExplicitCoefficient.lean "$LEAN_PATH/P86_15_ExplicitCoefficient.olean" | tee "$ev/explicit-coefficient-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_15_ExplicitCoefficient.lean").read_text()
+          log=(ev/"explicit-coefficient.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==5 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"explicit-coefficient-audit.json").write_text(json.dumps({"scope":"two critical amplitudes, exact coefficient reduction and terminal exclusion","axioms":found},indent=2))
+          print("EXPLICIT_COEFFICIENT_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
