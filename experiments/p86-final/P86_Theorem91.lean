@@ -40,7 +40,6 @@ theorem p86_91_extract (D : ℝ → ℝ) (c : ℝ) (n m : ℕ) (hn : n+1 ≤ m)
   apply p86_91_unique c n
   apply (h1.sub h2).congr_left
   intro t
-  simp only [Pi.sub_apply]
   ring
 
 theorem p86_91_coefficient_zero (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
@@ -118,7 +117,10 @@ theorem p86_91_necessary_from_prefix (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
       · intro j hj
         by_cases hj' : j.val < s+3
         · exact ha j hj'
-        · have e : j = ⟨s+3,hsN⟩ := Fin.ext (by omega)
+        · have e : j = ⟨s+3,hsN⟩ := by
+            apply Fin.ext
+            change j.val = s+3
+            omega
           rw [e,had]
       · intro l hl
         by_cases hl' : l < s
@@ -140,10 +142,13 @@ theorem p86_91_terminal_counterexample :
   change p86_paper_b 4 b 3 = 0 ∧ a 3 ≠ a 0 ∧
     p86_91_D 4 a b 0 =O[𝓝[≠] 0] (fun t : ℝ => t^8)
   have ht : p86_paper_b 4 b 3 = 0 := by norm_num [p86_paper_b,p86_3c_edge,b]
-  refine ⟨ht,by norm_num [a],?_⟩
+  have hne : a 3 ≠ a 0 := by
+    change (1 : ℝ) ≠ 0
+    norm_num
+  refine ⟨ht,hne,?_⟩
   have ha : ∀ j : Fin 4, j.val < 0+3 → a j = a 0 := by
     intro j hj
-    fin_cases j <;> norm_num [a] at hj ⊢
+    fin_cases j <;> first | rfl | (exfalso; omega) | (norm_num [a] at hj ⊢)
   have hb : ∀ j : ℕ, 1 ≤ j → j ≤ 0+2 → 0 < p86_paper_b 4 b j := by
     intro j hj hk
     have h : j = 1 ∨ j = 2 := by omega
