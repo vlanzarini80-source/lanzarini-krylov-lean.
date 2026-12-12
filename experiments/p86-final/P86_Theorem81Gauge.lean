@@ -33,7 +33,9 @@ theorem p86_gauge_probability (N : ℕ) (a b : Fin N → ℝ) (c t : ℝ)
     simp [Complex.mul_re, Complex.mul_im]
   unfold jacobiState
   rw [p86_gauge_propagator, Matrix.smul_mulVec]
-  simp [Complex.normSq_mul,hp]
+  change Complex.normSq (Complex.exp ((-(t : ℂ))*Complex.I*(c : ℂ)) *
+    (jacobiPropagator N a b t).mulVec psi j) = _
+  rw [Complex.normSq_mul, hp, one_mul]
 
 theorem p86_gauge_complexity (N : ℕ) (a b : Fin N → ℝ) (c : ℝ)
     (psi : Fin N → ℂ) :
