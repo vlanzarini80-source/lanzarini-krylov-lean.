@@ -64,8 +64,10 @@ theorem p86_final_monomial_unique (c : ℝ) (n : ℕ)
       _ = (C * |t|) * |t| ^ n := by ring
   have hs : ∀ᶠ t : ℝ in 𝓝[≠] 0, |t| < |c| / (2*C) := by
     have hpos : 0 < |c| / (2*C) := div_pos hc (by positivity)
-    filter_upwards [(Metric.ball_mem_nhds (0:ℝ) hpos).filter_mono nhdsWithin_le_nhds] with t ht
-    simpa [Metric.mem_ball, Real.dist_eq] using ht
+    have hball : ∀ᶠ t : ℝ in 𝓝 0, t ∈ Metric.ball (0:ℝ) (|c| / (2*C)) :=
+      Metric.ball_mem_nhds (0:ℝ) hpos
+    filter_upwards [hball.filter_mono nhdsWithin_le_nhds] with t ht
+    simpa only [Metric.mem_ball, Real.dist_eq, sub_zero] using ht
   have hfalse : ∀ᶠ t : ℝ in 𝓝[≠] 0, False := by
     filter_upwards [hh,hs] with t ht hst
     have hlt := (lt_div_iff₀ (show 0 < 2*C by positivity)).mp hst
