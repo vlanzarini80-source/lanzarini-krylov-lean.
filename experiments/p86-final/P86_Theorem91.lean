@@ -148,7 +148,15 @@ theorem p86_91_terminal_counterexample :
   refine ⟨ht,hne,?_⟩
   have ha : ∀ j : Fin 4, j.val < 0+3 → a j = a 0 := by
     intro j hj
-    fin_cases j <;> first | rfl | (exfalso; omega) | (norm_num [a] at hj ⊢)
+    have hj' : j.val = 0 ∨ j.val = 1 ∨ j.val = 2 := by omega
+    rcases hj' with h | h | h
+    · exact congrArg a (show j = (0 : Fin 4) from Fin.ext h)
+    · calc
+        a j = a (1 : Fin 4) := congrArg a (Fin.ext h)
+        _ = a 0 := rfl
+    · calc
+        a j = a (2 : Fin 4) := congrArg a (Fin.ext h)
+        _ = a 0 := rfl
   have hb : ∀ j : ℕ, 1 ≤ j → j ≤ 0+2 → 0 < p86_paper_b 4 b j := by
     intro j hj hk
     have h : j = 1 ∨ j = 2 := by omega
