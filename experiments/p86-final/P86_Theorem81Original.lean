@@ -36,8 +36,17 @@ theorem p86_original_prod_split (f : ℕ → ℝ) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [Finset.prod_range_succ, Finset.prod_range_succ, mul_pow, ih]
-    ring
+    calc
+      (∏ j ∈ Finset.range (n+1+1), f j)^2 =
+          ((∏ j ∈ Finset.range (n+1), f j)*f (n+1))^2 := by
+            rw [Finset.prod_range_succ]
+      _ = (∏ j ∈ Finset.range (n+1), f j)^2 * f (n+1)^2 := by
+            exact mul_pow _ _ _
+      _ = f 0^2 * (∏ j ∈ Finset.range n, f (j+1)^2) * f (n+1)^2 := by
+            rw [ih]
+      _ = f 0^2 * ∏ j ∈ Finset.range (n+1), f (j+1)^2 := by
+            rw [Finset.prod_range_succ (fun j => f (j+1)^2) n]
+            ring
 
 theorem p86_original_coefficient (N : ℕ) (a b : Fin N → ℝ) (r : ℕ)
     (z : Fin N) (hz : z.val = 0) (hN : r+2 < N)
