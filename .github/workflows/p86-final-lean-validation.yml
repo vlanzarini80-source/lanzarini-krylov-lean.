@@ -507,6 +507,40 @@ jobs:
           (ev/"explicit-coefficient-audit.json").write_text(json.dumps({"scope":"two critical amplitudes, exact coefficient reduction and terminal exclusion","axioms":found},indent=2))
           print("EXPLICIT_COEFFICIENT_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Theorem 8.1 remainder and physical derivative tower
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_15_ExplicitCoefficient.lean | cut -d' ' -f1)" = "f359481fd1ad44b6cfbf0821ae63d818d17875b70e8ba6562275eda853739fa3"
+          test "$(sha256sum .p86-final-local-cache/P86_15_ExplicitCoefficient.olean | cut -d' ' -f1)" = "5161dc54addf19933e7015c83609f91b27e725bd23e12492f72a1bad48e34360"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_FinalTheorem81.lean" .
+          cp P86_FinalTheorem81.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_FinalTheorem81.lean" | tee "$ev/theorem81.deps.log"
+          grep -Fx "$LEAN_PATH/P86_15_ExplicitCoefficient.olean" "$ev/theorem81.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_FinalTheorem81.olean" "$PWD/P86_FinalTheorem81.lean" 2>&1 | tee "$ev/theorem81.lean.log"
+          sha256sum P86_FinalTheorem81.lean "$LEAN_PATH/P86_FinalTheorem81.olean" | tee "$ev/theorem81-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_FinalTheorem81.lean").read_text()
+          log=(ev/"theorem81.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==6 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"theorem81-audit.json").write_text(json.dumps({"scope":"Taylor uniqueness, even remainder upgrade and physical residual tower","axioms":found},indent=2))
+          print("THEOREM81_REMAINDER_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
