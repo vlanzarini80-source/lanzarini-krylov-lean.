@@ -711,6 +711,44 @@ jobs:
           (ev/"prefix91-audit.json").write_text(json.dumps({"scope":"cross-dimension locality of physical moments; low-order coefficients and final equivalence pending","axioms":found},indent=2))
           print("PREFIX91_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Theorem 9.1 original low-order coefficients and equivalence
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_91_PrefixLocality.lean | cut -d' ' -f1)" = "292111f29e2e584e5d825bc36ac9213885a5c4958be23bbefcf4365245ded8f6"
+          test "$(sha256sum .p86-final-local-cache/P86_91_PrefixLocality.olean | cut -d' ' -f1)" = "b04e91fd55ca22fbc84229bd3108a5ec527afbef08c0f0aece123f4eaab276de"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_91_OriginalClosure.lean" .
+          cp P86_91_OriginalClosure.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          for module in P85_4opt3a_InitialStateIsolation P85_4opt3b_RealPhaseSeparation P85_4opt3c_RealProbabilityJets P85_4opt3d_RealPhysicalMomentJets P85_4opt3e_RealPhysicalDeficitJets; do
+            lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.closure91.log"
+            if grep -E "sorryAx|declaration uses 'sorry'|error:" "$ev/$module.closure91.log"; then exit 1; fi
+          done
+          lake env lean --deps "$PWD/P86_91_OriginalClosure.lean" | tee "$ev/closure91.deps.log"
+          grep -Fx "$LEAN_PATH/P86_91_PrefixLocality.olean" "$ev/closure91.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_91_OriginalClosure.olean" "$PWD/P86_91_OriginalClosure.lean" 2>&1 | tee "$ev/closure91.lean.log"
+          sha256sum P86_91_OriginalClosure.lean "$LEAN_PATH/P86_91_OriginalClosure.olean" | tee "$ev/closure91-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_91_OriginalClosure.lean").read_text()
+          log=(ev/"closure91.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==8 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"closure91-audit.json").write_text(json.dumps({"scope":"finite dimension at least four, original equations 6 and 7 and equivalence","axioms":found},indent=2))
+          print("CLOSURE91_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
