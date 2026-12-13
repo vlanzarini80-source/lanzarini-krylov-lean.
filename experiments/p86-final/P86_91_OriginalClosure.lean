@@ -9,15 +9,360 @@ set_option maxRecDepth 4096
 
 -- The finite polynomial evaluator is derived from the physical state recursion.
 -- All six parameters remain free.
+-- Generated polynomial identities, each checked from the physical recurrence.
+private theorem p91_state_0 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 0 = ![1, 0, 0, 0] := by
+  rfl
+
+private theorem p91_state_1 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 1 = ![0, p, 0, 0] := by
+  rw [p85_opt3b_real_succ, p91_state_0]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_2 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 2 = ![p^2, p*d, p*q, 0] := by
+  rw [p85_opt3b_real_succ, p91_state_1]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_3 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 3 = ![p^2*d, p*d^2 + p*q^2 + p^3, p*q*e + p*q*d, p*q*r] := by
+  rw [p85_opt3b_real_succ, p91_state_2]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_4 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 4 = ![p^2*d^2 + p^2*q^2 + p^4, p*d^3 + p*q^2*e + 2*p*q^2*d + 2*p^3*d, p*q*e^2 + p*q*d*e + p*q*d^2 + p*q*r^2 + p*q^3 + p^3*q, p*q*r*f + p*q*r*e + p*q*r*d] := by
+  rw [p85_opt3b_real_succ, p91_state_3]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_5 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 5 = ![p^2*d^3 + p^2*q^2*e + 2*p^2*q^2*d + 2*p^4*d, p*d^4 + p*q^2*e^2 + 2*p*q^2*d*e + 3*p*q^2*d^2 + p*q^2*r^2 + p*q^4 + 3*p^3*d^2 + 2*p^3*q^2 + p^5, p*q*e^3 + p*q*d*e^2 + p*q*d^2*e + p*q*d^3 + p*q*r^2*f + 2*p*q*r^2*e + p*q*r^2*d + 2*p*q^3*e + 2*p*q^3*d + p^3*q*e + 2*p^3*q*d, p*q*r*f^2 + p*q*r*e*f + p*q*r*e^2 + p*q*r*d*f + p*q*r*d*e + p*q*r*d^2 + p*q*r^3 + p*q^3*r + p^3*q*r] := by
+  rw [p85_opt3b_real_succ, p91_state_4]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_6 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 6 = ![p^2*d^4 + p^2*q^2*e^2 + 2*p^2*q^2*d*e + 3*p^2*q^2*d^2 + p^2*q^2*r^2 + p^2*q^4 + 3*p^4*d^2 + 2*p^4*q^2 + p^6, p*d^5 + p*q^2*e^3 + 2*p*q^2*d*e^2 + 3*p*q^2*d^2*e + 4*p*q^2*d^3 + p*q^2*r^2*f + 2*p*q^2*r^2*e + 2*p*q^2*r^2*d + 2*p*q^4*e + 3*p*q^4*d + 4*p^3*d^3 + 2*p^3*q^2*e + 6*p^3*q^2*d + 3*p^5*d, p*q*e^4 + p*q*d*e^3 + p*q*d^2*e^2 + p*q*d^3*e + p*q*d^4 + p*q*r^2*f^2 + 2*p*q*r^2*e*f + 3*p*q*r^2*e^2 + p*q*r^2*d*f + 2*p*q*r^2*d*e + p*q*r^2*d^2 + p*q*r^4 + 3*p*q^3*e^2 + 4*p*q^3*d*e + 3*p*q^3*d^2 + 2*p*q^3*r^2 + p*q^5 + p^3*q*e^2 + 2*p^3*q*d*e + 3*p^3*q*d^2 + p^3*q*r^2 + 2*p^3*q^3 + p^5*q, p*q*r*f^3 + p*q*r*e*f^2 + p*q*r*e^2*f + p*q*r*e^3 + p*q*r*d*f^2 + p*q*r*d*e*f + p*q*r*d*e^2 + p*q*r*d^2*f + p*q*r*d^2*e + p*q*r*d^3 + 2*p*q*r^3*f + 2*p*q*r^3*e + p*q*r^3*d + p*q^3*r*f + 2*p*q^3*r*e + 2*p*q^3*r*d + p^3*q*r*f + p^3*q*r*e + 2*p^3*q*r*d] := by
+  rw [p85_opt3b_real_succ, p91_state_5]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_state_7 (p q r d e f : ℝ) :
+    p85_opt3b_realState p q r d e f 7 = ![p^2*d^5 + p^2*q^2*e^3 + 2*p^2*q^2*d*e^2 + 3*p^2*q^2*d^2*e + 4*p^2*q^2*d^3 + p^2*q^2*r^2*f + 2*p^2*q^2*r^2*e + 2*p^2*q^2*r^2*d + 2*p^2*q^4*e + 3*p^2*q^4*d + 4*p^4*d^3 + 2*p^4*q^2*e + 6*p^4*q^2*d + 3*p^6*d, p*d^6 + p*q^2*e^4 + 2*p*q^2*d*e^3 + 3*p*q^2*d^2*e^2 + 4*p*q^2*d^3*e + 5*p*q^2*d^4 + p*q^2*r^2*f^2 + 2*p*q^2*r^2*e*f + 3*p*q^2*r^2*e^2 + 2*p*q^2*r^2*d*f + 4*p*q^2*r^2*d*e + 3*p*q^2*r^2*d^2 + p*q^2*r^4 + 3*p*q^4*e^2 + 6*p*q^4*d*e + 6*p*q^4*d^2 + 2*p*q^4*r^2 + p*q^6 + 5*p^3*d^4 + 2*p^3*q^2*e^2 + 6*p^3*q^2*d*e + 12*p^3*q^2*d^2 + 2*p^3*q^2*r^2 + 3*p^3*q^4 + 6*p^5*d^2 + 3*p^5*q^2 + p^7, p*q*e^5 + p*q*d*e^4 + p*q*d^2*e^3 + p*q*d^3*e^2 + p*q*d^4*e + p*q*d^5 + p*q*r^2*f^3 + 2*p*q*r^2*e*f^2 + 3*p*q*r^2*e^2*f + 4*p*q*r^2*e^3 + p*q*r^2*d*f^2 + 2*p*q*r^2*d*e*f + 3*p*q*r^2*d*e^2 + p*q*r^2*d^2*f + 2*p*q*r^2*d^2*e + p*q*r^2*d^3 + 2*p*q*r^4*f + 3*p*q*r^4*e + p*q*r^4*d + 4*p*q^3*e^3 + 6*p*q^3*d*e^2 + 6*p*q^3*d^2*e + 4*p*q^3*d^3 + 2*p*q^3*r^2*f + 6*p*q^3*r^2*e + 4*p*q^3*r^2*d + 3*p*q^5*e + 3*p*q^5*d + p^3*q*e^3 + 2*p^3*q*d*e^2 + 3*p^3*q*d^2*e + 4*p^3*q*d^3 + p^3*q*r^2*f + 2*p^3*q*r^2*e + 2*p^3*q*r^2*d + 4*p^3*q^3*e + 6*p^3*q^3*d + p^5*q*e + 3*p^5*q*d, p*q*r*f^4 + p*q*r*e*f^3 + p*q*r*e^2*f^2 + p*q*r*e^3*f + p*q*r*e^4 + p*q*r*d*f^3 + p*q*r*d*e*f^2 + p*q*r*d*e^2*f + p*q*r*d*e^3 + p*q*r*d^2*f^2 + p*q*r*d^2*e*f + p*q*r*d^2*e^2 + p*q*r*d^3*f + p*q*r*d^3*e + p*q*r*d^4 + 3*p*q*r^3*f^2 + 4*p*q*r^3*e*f + 3*p*q*r^3*e^2 + 2*p*q*r^3*d*f + 2*p*q*r^3*d*e + p*q*r^3*d^2 + p*q*r^5 + p*q^3*r*f^2 + 2*p*q^3*r*e*f + 3*p*q^3*r*e^2 + 2*p*q^3*r*d*f + 4*p*q^3*r*d*e + 3*p*q^3*r*d^2 + 2*p*q^3*r^3 + p*q^5*r + p^3*q*r*f^2 + p^3*q*r*e*f + p^3*q*r*e^2 + 2*p^3*q*r*d*f + 2*p^3*q*r*d*e + 3*p^3*q*r*d^2 + p^3*q*r^3 + 2*p^3*q^3*r + p^5*q*r] := by
+  rw [p85_opt3b_real_succ, p91_state_6]
+  funext j
+  fin_cases j <;> simp [p85_opt3b_realStep] <;> ring
+
+private theorem p91_prob_0_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 0 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_0_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 0 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_0_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 0 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_1_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 1 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_1_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 1 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_1_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 1 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_2_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 2 = 2*p^2 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_2_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 2 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_2_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 2 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_3_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 3 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_3_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 3 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_3_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 3 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_4_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 4 = -2*p^2*d^2 - 8*p^2*q^2 - 8*p^4 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_4_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 4 = 6*p^2*q^2 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_4_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 4 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_5_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 5 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_5_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 5 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_5_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 5 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_6_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 6 = 2*p^2*d^4 + 12*p^2*q^2*e^2 - 6*p^2*q^2*d*e + 16*p^2*q^2*d^2 + 12*p^2*q^2*r^2 + 32*p^2*q^4 + 16*p^4*d^2 + 64*p^4*q^2 + 32*p^6 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_6_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 6 = -10*p^2*q^2*e^2 + 10*p^2*q^2*d*e - 10*p^2*q^2*d^2 - 30*p^2*q^2*r^2 - 30*p^2*q^4 - 30*p^4*q^2 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_6_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 6 = 20*p^2*q^2*r^2 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_7_1 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 1 7 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6, p91_state_7,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_7_2 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 2 7 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6, p91_state_7,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_prob_7_3 (p q r d e f : ℝ) :
+    p85_opt3c_probability p q r d e f 3 7 = 0 := by
+  simp only [p85_opt3c_probability, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceAdd, Nat.reduceSub]
+  norm_num [p91_state_0, p91_state_1, p91_state_2, p91_state_3, p91_state_4, p91_state_5, p91_state_6, p91_state_7,
+    p85_opt3c_phase, pow_succ, Complex.I_mul_I, Complex.mul_re,
+    Complex.mul_im, Complex.star_def, Complex.add_re, Complex.add_im,
+    Complex.neg_re, Complex.neg_im] <;> ring
+
+private theorem p91_K_0 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 0 = 0 := by
+  rw [p85_opt3d_K_explicit, p91_prob_0_1, p91_prob_0_2, p91_prob_0_3]
+  ring
+
+private theorem p91_M2_0 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 0 = 0 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_0_1, p91_prob_0_2, p91_prob_0_3]
+  ring
+
+private theorem p91_K_1 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 1 = 0 := by
+  rw [p85_opt3d_K_explicit, p91_prob_1_1, p91_prob_1_2, p91_prob_1_3]
+  ring
+
+private theorem p91_M2_1 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 1 = 0 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_1_1, p91_prob_1_2, p91_prob_1_3]
+  ring
+
+private theorem p91_K_2 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 2 = 2*p^2 := by
+  rw [p85_opt3d_K_explicit, p91_prob_2_1, p91_prob_2_2, p91_prob_2_3]
+  ring
+
+private theorem p91_M2_2 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 2 = 2*p^2 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_2_1, p91_prob_2_2, p91_prob_2_3]
+  ring
+
+private theorem p91_K_3 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 3 = 0 := by
+  rw [p85_opt3d_K_explicit, p91_prob_3_1, p91_prob_3_2, p91_prob_3_3]
+  ring
+
+private theorem p91_M2_3 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 3 = 0 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_3_1, p91_prob_3_2, p91_prob_3_3]
+  ring
+
+private theorem p91_K_4 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 4 = -2*p^2*d^2 + 4*p^2*q^2 - 8*p^4 := by
+  rw [p85_opt3d_K_explicit, p91_prob_4_1, p91_prob_4_2, p91_prob_4_3]
+  ring
+
+private theorem p91_M2_4 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 4 = -2*p^2*d^2 + 16*p^2*q^2 - 8*p^4 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_4_1, p91_prob_4_2, p91_prob_4_3]
+  ring
+
+private theorem p91_K_5 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 5 = 0 := by
+  rw [p85_opt3d_K_explicit, p91_prob_5_1, p91_prob_5_2, p91_prob_5_3]
+  ring
+
+private theorem p91_M2_5 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 5 = 0 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_5_1, p91_prob_5_2, p91_prob_5_3]
+  ring
+
+private theorem p91_K_6 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 6 = 2*p^2*d^4 - 8*p^2*q^2*e^2 + 14*p^2*q^2*d*e - 4*p^2*q^2*d^2 + 12*p^2*q^2*r^2 - 28*p^2*q^4 + 16*p^4*d^2 + 4*p^4*q^2 + 32*p^6 := by
+  rw [p85_opt3d_K_explicit, p91_prob_6_1, p91_prob_6_2, p91_prob_6_3]
+  ring
+
+private theorem p91_M2_6 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 6 = 2*p^2*d^4 - 28*p^2*q^2*e^2 + 34*p^2*q^2*d*e - 24*p^2*q^2*d^2 + 72*p^2*q^2*r^2 - 88*p^2*q^4 + 16*p^4*d^2 - 56*p^4*q^2 + 32*p^6 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_6_1, p91_prob_6_2, p91_prob_6_3]
+  ring
+
+private theorem p91_K_7 (p q r d e f : ℝ) :
+    p85_opt3d_K p q r d e f 7 = 0 := by
+  rw [p85_opt3d_K_explicit, p91_prob_7_1, p91_prob_7_2, p91_prob_7_3]
+  ring
+
+private theorem p91_M2_7 (p q r d e f : ℝ) :
+    p85_opt3d_M2 p q r d e f 7 = 0 := by
+  rw [p85_opt3d_M2_explicit, p91_prob_7_1, p91_prob_7_2, p91_prob_7_3]
+  ring
+
 macro "p91_eval" : tactic =>
   `(tactic|
     (simp only [p85_opt3e_F,p85_opt3e_V,p85_opt3e_J,p85_opt3e_pair,Nat.reduceAdd]
-    <;> simp only [p85_opt3d_K_explicit,p85_opt3d_M2_explicit]
-    <;> simp only [p85_opt3c_probability,Finset.sum_range_succ,Finset.sum_range_zero,
-      Nat.reduceAdd,Nat.reduceSub]
-    <;> norm_num [p85_opt3c_phase,p85_opt3b_realState,p85_opt3b_realStep,
-      pow_succ,Complex.I_mul_I,Complex.mul_re,Complex.mul_im,Complex.star_def,
-      Complex.add_re,Complex.add_im,Complex.neg_re,Complex.neg_im]
+    <;> simp only [p91_K_0, p91_M2_0,
+      p91_K_1, p91_M2_1,
+      p91_K_2, p91_M2_2,
+      p91_K_3, p91_M2_3,
+      p91_K_4, p91_M2_4,
+      p91_K_5, p91_M2_5,
+      p91_K_6, p91_M2_6,
+      p91_K_7, p91_M2_7]
     <;> ring))
 
 theorem p91_initial_four (p q r d e f : ℝ) (k : ℕ) (hk : k ≤ 4) :
