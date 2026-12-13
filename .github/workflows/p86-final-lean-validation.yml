@@ -677,6 +677,40 @@ jobs:
           (ev/"rigidity91-audit.json").write_text(json.dumps({"scope":"unconditional sufficiency, necessity from first two diagonal equalities, terminal witness; initial physical expansions remain open","axioms":found},indent=2))
           print("RIGIDITY91_AUDIT_ACCEPTED",len(found))
           PY
+      - name: Theorem 9.1 cross-dimension physical moment locality
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_Theorem91.lean | cut -d' ' -f1)" = "aa49f2ecd019337780a352dd3874c96493615b85087f443db7b4b7da2c976cb7"
+          test "$(sha256sum .p86-final-local-cache/P86_Theorem91.olean | cut -d' ' -f1)" = "88ee1ed68253c75de8e4ef09da97f08f58cbe4d5813b9223d93ce944efac90bf"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P86_91_PrefixLocality.lean" .
+          cp P86_91_PrefixLocality.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P86_91_PrefixLocality.lean" | tee "$ev/prefix91.deps.log"
+          grep -Fx "$LEAN_PATH/P86_Theorem91.olean" "$ev/prefix91.deps.log"
+          lake env lean -o "$LEAN_PATH/P86_91_PrefixLocality.olean" "$PWD/P86_91_PrefixLocality.lean" 2>&1 | tee "$ev/prefix91.lean.log"
+          sha256sum P86_91_PrefixLocality.lean "$LEAN_PATH/P86_91_PrefixLocality.olean" | tee "$ev/prefix91-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P86_91_PrefixLocality.lean").read_text()
+          log=(ev/"prefix91.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==6 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"prefix91-audit.json").write_text(json.dumps({"scope":"cross-dimension locality of physical moments; low-order coefficients and final equivalence pending","axioms":found},indent=2))
+          print("PREFIX91_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
