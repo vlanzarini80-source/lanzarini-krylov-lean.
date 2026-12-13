@@ -250,13 +250,20 @@ theorem p871_norm_factorial (a b : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
     (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
     (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
     (k : ℕ) : ‖p871_powerL2 a b k‖ ≤ (3*C)^k*((k+1).factorial:ℝ) := by
-  rw [p871_powerL2_sum]
-  calc
-    _ ≤ ∑ n ∈ Finset.range (k+1), ‖lp.single (2 : ℝ≥0∞) n (p871_power a b k n)‖ :=
-      norm_sum_le _ _
-    _ = p871_mass (p871_power a b k) k := by
-      simp only [p871_mass,lp.norm_single (by norm_num : 0 < (2:ℝ≥0∞))]
-    _ ≤ _ := p871_mass_factorial a b C hC ha hb k
+  let f : ℕ → p871_L2 := fun n => lp.single (2 : ℝ≥0∞) n (p871_power a b k n)
+  have hsum : p871_powerL2 a b k = ∑ n ∈ Finset.range (k+1), f n :=
+    p871_powerL2_sum a b k
+  have hn : ‖∑ n ∈ Finset.range (k+1), f n‖ ≤
+      ∑ n ∈ Finset.range (k+1), ‖f n‖ :=
+    norm_sum_le (s := Finset.range (k+1)) f
+  have hm : (∑ n ∈ Finset.range (k+1), ‖f n‖) = p871_mass (p871_power a b k) k := by
+    have hp2 : 0 < (2 : ℝ≥0∞) := by norm_num
+    unfold p871_mass
+    apply Finset.sum_congr rfl
+    intro n _
+    exact lp.norm_single (E := fun _ : ℕ => ℂ) hp2 n (p871_power a b k n)
+  rw [hsum]
+  exact hn.trans (hm.le.trans (p871_mass_factorial a b C hC ha hb k))
 
 -- Absolute convergence of every fixed shifted vector series on the
 -- complex disc. This does not yet identify the limit with a unitary
@@ -311,7 +318,8 @@ theorem p871_carleman_divergence (b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
   have hm : Summable (fun n : ℕ => 1/(C*((n:ℝ)+2))) := by
     refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) h
     apply one_div_le_one_div_of_le (hp n)
-    simpa [abs_of_pos (hp n),Nat.cast_add,add_assoc] using hb (n+1)
+    have htwo : (1 : ℝ) + 1 = 2 := by norm_num
+    simpa only [abs_of_pos (hp n), Nat.cast_add, Nat.cast_one, add_assoc, htwo] using hb (n+1)
   have hs : Summable (fun n : ℕ => 1/((n+2:ℕ):ℝ)) := by
     convert hm.mul_left C using 1
     funext n
