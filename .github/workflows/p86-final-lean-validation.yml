@@ -749,6 +749,40 @@ jobs:
           (ev/"closure91-audit.json").write_text(json.dumps({"scope":"finite dimension at least four, original equations 6 and 7 and equivalence","axioms":found},indent=2))
           print("CLOSURE91_AUDIT_ACCEPTED",len(found))
           PY
+      - name: P87 finite physical quotient bridge before semi-infinite extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          test "$(sha256sum P86_91_OriginalClosure.lean | cut -d' ' -f1)" = "1d22f04f56be2fac82e73b4557ab9001f3742524c8e0969e7dbbb34bba035196"
+          test "$(sha256sum .p86-final-local-cache/P86_91_OriginalClosure.olean | cut -d' ' -f1)" = "39d531fb7d3e7a7ac9a920ae187babac7f53647161a7877d2b84f6ae0f629a73"
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/P87_FinitePhysicalBridge.lean" .
+          cp P87_FinitePhysicalBridge.lean "$ev/"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          lake env lean --deps "$PWD/P87_FinitePhysicalBridge.lean" | tee "$ev/physical87.deps.log"
+          grep -Fx "$LEAN_PATH/P86_91_OriginalClosure.olean" "$ev/physical87.deps.log"
+          lake env lean -o "$LEAN_PATH/P87_FinitePhysicalBridge.olean" "$PWD/P87_FinitePhysicalBridge.lean" 2>&1 | tee "$ev/physical87.lean.log"
+          sha256sum P87_FinitePhysicalBridge.lean "$LEAN_PATH/P87_FinitePhysicalBridge.olean" | tee "$ev/physical87-hashes.log"
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          ev=pathlib.Path(os.environ["RUNNER_TEMP"])/"p86-evidence"
+          src=(ev/"P87_FinitePhysicalBridge.lean").read_text()
+          log=(ev/"physical87.lean.log").read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==3 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/"physical87-audit.json").write_text(json.dumps({"scope":"eventual positive variance and original physical quotient rigidity","axioms":found},indent=2))
+          print("PHYSICAL87_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
