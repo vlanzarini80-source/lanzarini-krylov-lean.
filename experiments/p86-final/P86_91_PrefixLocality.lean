@@ -25,7 +25,7 @@ theorem p86_91_prefix_sum {N M : ℕ} (hMN : M ≤ N)
   · intro i hi
     exact Finset.mem_univ _
   · intro i hi j hj e
-    exact Fin.ext (congrArg Fin.val e)
+    exact Fin.ext (congrArg (fun x : Fin M => x.val) e)
   · intro j hj
     refine ⟨⟨j.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _,j.isLt⟩, ?_⟩
     exact Fin.ext rfl
@@ -89,7 +89,7 @@ theorem p86_91_prefix_state {N M : ℕ} (hMN : M ≤ N)
     simp [p86_D_gen,jacobiComplex,jacobiReal,jacobiRealEntry,ha]
   · have hn : (⟨u.val,by omega⟩ : Fin N) ≠ ⟨v.val,by omega⟩ := by
       intro h
-      exact he (Fin.ext (congrArg Fin.val h))
+      exact he (Fin.ext (congrArg (fun x : Fin N => x.val) h))
     by_cases h1 : u.val+1 = v.val
     · have h2 : v.val+1 ≠ u.val := by omega
       simp [p86_D_gen,jacobiComplex,jacobiReal,jacobiRealEntry,he,hn,h1,h2,hb u (by omega)]
@@ -110,9 +110,11 @@ theorem p86_91_prefix_probability {N M : ℕ} (hMN : M ≤ N)
   unfold p85_2_probabilityJet
   apply congrArg Complex.re
   apply p86_W_pair_agree _ _ _ _ i.val i.val k 0 0
-  · exact p86_WZ_support N a b z _ hz
+  · intro l hl
+    exact p86_WZ_support N a b z ⟨i.val,by omega⟩ hz l hl
   · exact p86_WZ_support M c d w i hw
-  · exact p86_WZ_support N a b z _ hz
+  · intro l hl
+    exact p86_WZ_support N a b z ⟨i.val,by omega⟩ hz l hl
   · exact p86_WZ_support M c d w i hw
   · intro l h1 h2 h3
     exact p86_91_prefix_state hMN a b c d ha hb z w hz hw l i (by omega)
@@ -154,9 +156,17 @@ theorem p86_91_prefix_moment {N M : ℕ} (hMN : M ≤ N)
   have h := p86_91_prefix_sum hMN
     (fun i => ((u i * p85_2_probabilityJet N a b (p86_G_e0 z) i k 0 : ℝ) : ℂ))
     (fun i => ((v i * p85_2_probabilityJet M c d (p86_G_e0 w) i k 0 : ℝ) : ℂ))
-    (by intro i hi; rw [p86_91_probability_tail N a b z i hz k (by omega),mul_zero,Complex.ofReal_zero])
-    (by intro i; rw [hu i,p86_91_prefix_probability hMN a b c d ha hb z w hz hw k i hk])
-  exact_mod_cast h
+    (by
+      intro i hi
+      change ((u i * p85_2_probabilityJet N a b (p86_G_e0 z) i k 0 : ℝ) : ℂ) = 0
+      rw [p86_91_probability_tail N a b z i hz k (by omega),mul_zero,Complex.ofReal_zero])
+    (by
+      intro i
+      change ((u ⟨i.val,by omega⟩ * p85_2_probabilityJet N a b (p86_G_e0 z) ⟨i.val,by omega⟩ k 0 : ℝ) : ℂ) =
+        ((v i * p85_2_probabilityJet M c d (p86_G_e0 w) i k 0 : ℝ) : ℂ)
+      rw [hu i,p86_91_prefix_probability hMN a b c d ha hb z w hz hw k i hk])
+  have hr := congrArg Complex.re h
+  simpa only [Complex.re_sum, Complex.ofReal_re] using hr
 
 #print axioms p86_91_prefix_sum
 #print axioms p86_91_prefix_power
