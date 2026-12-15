@@ -97,6 +97,7 @@ theorem p878_numberedSeries_deriv_of_majorant (a b : ℕ → ℝ) (m s : ℕ)
     (hs1.hasSum.const_smul (-Complex.I)).tsum_eq
   exact hd.congr_deriv he
 
+set_option maxHeartbeats 1600000 in
 theorem p878_moment_complex_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
     (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
     (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
