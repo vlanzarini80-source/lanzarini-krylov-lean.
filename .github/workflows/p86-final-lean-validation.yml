@@ -817,6 +817,53 @@ jobs:
           (ev/"analytic871-audit.json").write_text(json.dumps({"scope":"finite-support minimal operator on complex lp2; factorial bound; shifted vector series; Carleman numerical divergence only","axioms":found},indent=2))
           print("ANALYTIC871_AUDIT_ACCEPTED",len(found))
           PY
+      - name: P87.2 through P87.7 incremental semi-infinite integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          src="$GITHUB_WORKSPACE/experiments/p86-final"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          echo "04453e2a74342a81a2978fd43269f893e9b34d0015e73fa56f800e12aa0fa086  $src/P878_source_bundle.json" | sha256sum -c | tee "$ev/p878-bundle-check.log"
+          cp "$src/P878_source_bundle.json" "$ev/"
+          python3 - "$src" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path(sys.argv[1])
+          for name,content in json.loads((p/"P878_source_bundle.json").read_text()).items():
+              assert (p/name).read_bytes() == content.encode("utf-8"), name
+          PY
+          for module in P87_2_Carleman P87_2_Green P87_2_NoDefect P87_2_Density P87_2_Adjoint P87_2_Closure P87_2_Essential P87_2_JacobiSelfAdjoint P87_2_SelfAdjointCorollary P87_3_GraphSeries P87_4_Derivative P87_5_Weighted P87_6_Locality P87_7_PhysicalTaylor P87_7_Transfer; do
+            cp "$src/$module.lean" .
+            cp "$module.lean" "$ev/"
+            lake env lean --deps "$PWD/$module.lean" | tee "$ev/$module.deps.log"
+            set +e
+            lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.lean.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            echo "EXIT_CODE=$rc" | tee -a "$ev/$module.lean.log"
+            test "$rc" = 0
+            sha256sum "$module.lean" "$LEAN_PATH/$module.olean" | tee "$ev/$module-hashes.log"
+            python3 - "$ev" "$module" <<'PY'
+          import pathlib,re,json,sys
+          ev=pathlib.Path(sys.argv[1]); module=sys.argv[2]
+          src=(ev/(module+".lean")).read_text()
+          log=(ev/(module+".lean.log")).read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert names and names==set(found), (names-set(found),set(found)-names)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/(module+"-audit.json")).write_text(json.dumps(found,indent=2))
+          print("INTEGRATION_AUDIT_ACCEPTED",module,len(found))
+          PY
+          done
       - name: Preserve original evidence
         if: always()
         shell: bash
