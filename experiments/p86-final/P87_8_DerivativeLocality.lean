@@ -33,7 +33,7 @@ theorem p878_scalar_derivative_abs (c : ℕ → ℂ) (R S : ℝ)
     pow_succ] at hk
   have hk' : ‖c (k+1)‖*R^k ≤ B/R := by
     apply (le_div_iff₀ hR).2
-    exact hk.trans_eq (by ring)
+    simpa only [mul_assoc] using hk
   have hn : ‖(k:ℂ)+1‖ = (k:ℝ)+1 := by
     rw [← Complex.ofReal_natCast, ← Complex.ofReal_one, ← Complex.ofReal_add,
       Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
