@@ -77,7 +77,8 @@ theorem p878_quotient_transfer (x y V W t A B S T c : ℝ) (L : ℕ)
   rw [hid]
   calc
     |(x^2-y^2)/V+y^2*(W-V)/(V*W)| ≤
-        |(x^2-y^2)/V| + |y^2*(W-V)/(V*W)| := abs_add _ _
+        |(x^2-y^2)/V| + |y^2*(W-V)/(V*W)| := by
+          simpa only [Real.norm_eq_abs] using (norm_add_le ((x^2-y^2)/V) (y^2*(W-V)/(V*W)))
     _ ≤ _ := (add_le_add hq1 hq2).trans_eq (by ring)
 
 #print axioms p878_variance_error
