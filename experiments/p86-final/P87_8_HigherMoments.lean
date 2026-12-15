@@ -104,7 +104,7 @@ theorem p878_moment_iteratedDeriv (a b : ℕ → ℝ) (C R : ℝ)
         Metric.isOpen_ball.mem_nhds (by simpa [Metric.mem_ball,Real.dist_eq,sub_zero] using ht)
       filter_upwards [hn] with r hr
       have hrt : |r| < R := by simpa [Metric.mem_ball,Real.dist_eq,sub_zero] using hr
-      exact (ih r hrt).symm
+      exact ih r hrt
     exact hh.deriv
 
 #print axioms p878_leibnizJet_deriv
