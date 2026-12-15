@@ -969,7 +969,7 @@ jobs:
           for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
               assert n not in found
               found[n]=[]
-          assert len(names)==4 and names==set(found)
+          assert len(names)==5 and names==set(found)
           assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
           assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
           (ev/(module+"-audit.json")).write_text(json.dumps(found,indent=2))
