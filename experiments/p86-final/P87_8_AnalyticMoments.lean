@@ -102,7 +102,7 @@ private theorem p878_inner_deriv_generic {H : Type*} [NormedAddCommGroup H]
     (hu : HasDerivAt u du t) (hv : HasDerivAt v dv t) :
     HasDerivAt (fun r : ℝ => inner ℂ (u r) (v r))
       (inner ℂ du (v t) + inner ℂ (u t) dv) t :=
-  HasDerivAt.inner ℂ hu hv
+  by simpa only [add_comm] using (HasDerivAt.inner ℂ hu hv)
 
 private theorem p878_unweighted_real_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
     (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
