@@ -26,6 +26,9 @@ theorem p878_numberedShift_bound (a b : ℕ → ℝ) (C R : ℝ)
   have hp : ((k+s:ℕ):ℝ)+1 ≤ ((k:ℝ)+1)*((s:ℝ)+1) := by
     push_cast
     nlinarith [mul_nonneg (Nat.cast_nonneg k : 0 ≤ (k:ℝ)) (Nat.cast_nonneg s : 0 ≤ (s:ℝ))]
+  have hmass : 0 ≤ p871_mass (p871_power a b (k+s)) (k+s) := by
+    unfold p871_mass
+    exact Finset.sum_nonneg (fun i _ => norm_nonneg _)
   have hn := p877_numberedPower_norm a b m (k+s)
   have hm := p871_mass_factorial a b C hC.le ha hb (k+s)
   have hc : ((k+(s+1)).choose (s+1):ℝ)*(k.factorial:ℝ)*((s+1).factorial:ℝ) =
@@ -106,12 +109,107 @@ theorem p878_moment_complex_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
           (p878_numberedSeries a b m 0 (t:ℂ)) +
         inner ℂ (p873_series a b (t:ℂ) 0)
           ((-Complex.I) • p878_numberedSeries a b m 1 (t:ℂ))) t := by
-  have h := (p874_series_deriv a b C hC ha hb (t:ℂ) ht 0).hasFDerivAt.restrictScalars ℝ
+  have hc : HasDerivAt (fun z : ℂ => p873_series a b z 0)
+      ((-Complex.I) • p873_series a b (t:ℂ) 1) (t:ℂ) :=
+    p874_series_deriv a b C hC ha hb (t:ℂ) ht 0
+  have h := hc.hasFDerivAt.restrictScalars ℝ
   have hreal := (h.comp t Complex.ofRealCLM.hasFDerivAt).hasDerivAt
   have hu : HasDerivAt (fun r : ℝ => p873_series a b (r:ℂ) 0)
       ((-Complex.I) • p873_series a b (t:ℂ) 1) t := by
     simpa [Function.comp_def] using hreal
-  exact HasDerivAt.inner ℂ hu hd
+  let u : ℝ → p871_L2 := fun r => p873_series a b (r:ℂ) 0
+  let v : ℝ → p871_L2 := fun r => p878_numberedSeries a b m 0 (r:ℂ)
+  let du : p871_L2 := (-Complex.I) • p873_series a b (t:ℂ) 1
+  let dv : p871_L2 := (-Complex.I) • p878_numberedSeries a b m 1 (t:ℂ)
+  have hu' : HasDerivAt u du t := hu
+  have hv' : HasDerivAt v dv t := hd
+  change HasDerivAt (fun r : ℝ => inner ℂ (u r) (v r))
+    (inner ℂ du (v t) + inner ℂ (u t) dv) t
+  exact HasDerivAt.inner ℂ hu' hv'
+
+-- Polynomial majorant: binomial coefficients are bounded by powers
+-- via the factorial identity, without assumptions on summability.
+theorem p878_choose_poly_bound (k s : ℕ) :
+    (((k+(s+1)).choose (s+1)):ℝ) ≤
+      (((k:ℝ)+1)*((s:ℝ)+1+1))^(s+1) := by
+  have hn : (k+(s+1)).choose (s+1) ≤ (k+(s+1))^(s+1) :=
+    Nat.choose_le_pow _ _
+  have hr : (((k+(s+1)).choose (s+1)):ℝ) ≤
+      ((k+(s+1):ℕ):ℝ)^(s+1) := by exact_mod_cast hn
+  apply hr.trans
+  gcongr
+  push_cast
+  nlinarith [mul_nonneg (Nat.cast_nonneg k : 0 ≤ (k:ℝ))
+    (Nat.cast_nonneg s : 0 ≤ (s:ℝ))]
+
+def p878_majorant (C R : ℝ) (m s k : ℕ) : ℝ :=
+  ((3*C)^s*((s+1).factorial:ℝ)) *
+    ((s:ℝ)+1)^m * ((s:ℝ)+1+1)^(s+1) *
+    ((k:ℝ)+1)^(m+(s+1)) * (3*C*R)^k
+
+theorem p878_majorant_summable (C R : ℝ) (m s : ℕ)
+    (hC : 0 < C) (hR : 0 ≤ R) (hCR : 3*C*R < 1) :
+    Summable (p878_majorant C R m s) := by
+  have h := p875_poly_geometric (3*C*R) (by positivity) hCR (m+(s+1))
+  convert h.mul_left (((3*C)^s*((s+1).factorial:ℝ)) *
+    ((s:ℝ)+1)^m * ((s:ℝ)+1+1)^(s+1)) using 1
+  funext k
+  unfold p878_majorant
+  ring
+
+theorem p878_numberedShift_majorized (a b : ℕ → ℝ) (C R : ℝ)
+    (hC : 0 < C) (hR : 0 ≤ R)
+    (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
+    (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
+    (m s k : ℕ) (z : ℂ) (hz : ‖z‖ ≤ R) :
+    ‖p878_numberedShift a b m s k z‖ ≤ p878_majorant C R m s k := by
+  apply (p878_numberedShift_bound a b C R hC hR ha hb m s k z hz).trans
+  unfold p878_majorant
+  rw [pow_add ((k:ℝ)+1) m (s+1)]
+  have h := p878_choose_poly_bound k s
+  rw [mul_pow] at h
+  calc
+    _ ≤ ((3*C)^s*((s+1).factorial:ℝ)) *
+      (((k:ℝ)+1)^m*((s:ℝ)+1)^m) *
+      (((k:ℝ)+1)^(s+1)*((s:ℝ)+1+1)^(s+1))*(3*C*R)^k := by
+        gcongr
+    _ = _ := by ring
+
+theorem p878_numberedShift_summable (a b : ℕ → ℝ) (C R : ℝ)
+    (hC : 0 < C) (hR : 0 ≤ R) (hCR : 3*C*R < 1)
+    (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
+    (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
+    (m s : ℕ) (z : ℂ) (hz : ‖z‖ ≤ R) :
+    Summable (fun k => p878_numberedShift a b m s k z) :=
+  (p878_majorant_summable C R m s hC hR hCR).of_norm_bounded
+    (fun k => p878_numberedShift_majorized a b C R hC hR ha hb m s k z hz)
+
+theorem p878_numberedSeries_deriv (a b : ℕ → ℝ) (C R : ℝ)
+    (hC : 0 < C) (hR : 0 ≤ R) (hCR : 3*C*R < 1)
+    (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
+    (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
+    (m s : ℕ) (z : ℂ) (hz : ‖z‖ < R) :
+    HasDerivAt (p878_numberedSeries a b m s)
+      ((-Complex.I) • p878_numberedSeries a b m (s+1) z) z := by
+  have hz' : z ∈ Metric.ball (0:ℂ) R := by
+    simpa [Metric.mem_ball, dist_zero_right] using hz
+  have hbnd (w : ℂ) (hw : w ∈ Metric.ball (0:ℂ) R) : ‖w‖ ≤ R := by
+    rw [Metric.mem_ball, dist_zero_right] at hw
+    exact hw.le
+  apply p878_numberedSeries_deriv_of_majorant a b m s R z hz'
+    (p878_majorant C R m (s+1)) (p878_majorant_summable C R m (s+1) hC hR hCR)
+  · intro k w hw
+    rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
+    exact p878_numberedShift_majorized a b C R hC hR ha hb m (s+1) k w (hbnd w hw)
+  · intro w hw
+    exact p878_numberedShift_summable a b C R hC hR hCR ha hb m s w (hbnd w hw)
+  · exact p878_numberedShift_summable a b C R hC hR hCR ha hb m (s+1) z hz.le
+
+#print axioms p878_choose_poly_bound
+#print axioms p878_majorant_summable
+#print axioms p878_numberedShift_majorized
+#print axioms p878_numberedShift_summable
+#print axioms p878_numberedSeries_deriv
 
 #print axioms p878_numberedShift_bound
 #print axioms p878_numberedShift_succ_deriv
