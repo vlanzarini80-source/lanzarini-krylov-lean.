@@ -97,7 +97,24 @@ theorem p878_numberedSeries_deriv_of_majorant (a b : ℕ → ℝ) (m s : ℕ)
     (hs1.hasSum.const_smul (-Complex.I)).tsum_eq
   exact hd.congr_deriv he
 
-set_option maxHeartbeats 1600000 in
+private theorem p878_inner_deriv_generic {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (u v : ℝ → H) (du dv : H) (t : ℝ)
+    (hu : HasDerivAt u du t) (hv : HasDerivAt v dv t) :
+    HasDerivAt (fun r : ℝ => inner ℂ (u r) (v r))
+      (inner ℂ du (v t) + inner ℂ (u t) dv) t :=
+  HasDerivAt.inner ℂ hu hv
+
+private theorem p878_unweighted_real_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
+    (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
+    (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
+    (t : ℝ) (ht : 3*C*‖(t:ℂ)‖ < 1) :
+    HasDerivAt (fun r : ℝ => p873_series a b (r:ℂ) 0)
+      ((-Complex.I) • p873_series a b (t:ℂ) 1) t := by
+  have h := (p874_series_deriv a b C hC ha hb (t:ℂ) ht 0).hasFDerivAt.restrictScalars ℝ
+  have hd := (h.comp t Complex.ofRealCLM.hasFDerivAt).hasDerivAt
+  simpa [Function.comp_def] using hd
+
+set_option maxHeartbeats 200000 in
 theorem p878_moment_complex_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
     (ha : ∀ n : ℕ, |a n| ≤ C*((n:ℝ)+1))
     (hb : ∀ n : ℕ, |b n| ≤ C*((n:ℝ)+1))
@@ -110,23 +127,12 @@ theorem p878_moment_complex_deriv (a b : ℕ → ℝ) (C : ℝ) (hC : 0 < C)
           (p878_numberedSeries a b m 0 (t:ℂ)) +
         inner ℂ (p873_series a b (t:ℂ) 0)
           ((-Complex.I) • p878_numberedSeries a b m 1 (t:ℂ))) t := by
-  have hc : HasDerivAt (fun z : ℂ => p873_series a b z 0)
-      ((-Complex.I) • p873_series a b (t:ℂ) 1) (t:ℂ) :=
-    p874_series_deriv a b C hC ha hb (t:ℂ) ht 0
-  have h := hc.hasFDerivAt.restrictScalars ℝ
-  have hreal := (h.comp t Complex.ofRealCLM.hasFDerivAt).hasDerivAt
-  have hu : HasDerivAt (fun r : ℝ => p873_series a b (r:ℂ) 0)
-      ((-Complex.I) • p873_series a b (t:ℂ) 1) t := by
-    simpa [Function.comp_def] using hreal
-  let u : ℝ → p871_L2 := fun r => p873_series a b (r:ℂ) 0
-  let v : ℝ → p871_L2 := fun r => p878_numberedSeries a b m 0 (r:ℂ)
-  let du : p871_L2 := (-Complex.I) • p873_series a b (t:ℂ) 1
-  let dv : p871_L2 := (-Complex.I) • p878_numberedSeries a b m 1 (t:ℂ)
-  have hu' : HasDerivAt u du t := hu
-  have hv' : HasDerivAt v dv t := hd
-  change HasDerivAt (fun r : ℝ => inner ℂ (u r) (v r))
-    (inner ℂ du (v t) + inner ℂ (u t) dv) t
-  exact HasDerivAt.inner ℂ hu' hv'
+  exact p878_inner_deriv_generic
+    (fun r : ℝ => p873_series a b (r:ℂ) 0)
+    (fun r : ℝ => p878_numberedSeries a b m 0 (r:ℂ))
+    ((-Complex.I) • p873_series a b (t:ℂ) 1)
+    ((-Complex.I) • p878_numberedSeries a b m 1 (t:ℂ)) t
+    (p878_unweighted_real_deriv a b C hC ha hb t ht) hd
 
 -- Polynomial majorant: binomial coefficients are bounded by powers
 -- via the factorial identity, without assumptions on summability.
