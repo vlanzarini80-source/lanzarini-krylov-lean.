@@ -24,7 +24,7 @@ theorem p878_scalar_series_deriv (c : ℕ → ℂ) (R S : ℝ)
       ‖((k:ℂ)+1)*c (k+1)*w^k‖ ≤ B k := by
     have hw' : ‖w‖ ≤ S := (show ‖w‖ < S by simpa [Metric.mem_ball,dist_zero_right] using hw).le
     unfold B
-    rw [norm_mul,norm_mul,norm_pow,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hS]
+    simp only [norm_mul,norm_pow,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hS]
     gcongr
   have hu := tendstoUniformlyOn_tsum_nat hB hb
   have hs (w : ℂ) (hw : w ∈ Metric.ball (0:ℂ) S) : Summable (fun k => c k*w^k) := by
