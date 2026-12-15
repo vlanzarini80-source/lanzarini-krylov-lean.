@@ -864,6 +864,43 @@ jobs:
           print("INTEGRATION_AUDIT_ACCEPTED",module,len(found))
           PY
           done
+      - name: P87.8 quantitative deficit transfer candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          module=P87_8_PhysicalDeficitTransfer
+          cp "$GITHUB_WORKSPACE/experiments/p86-final/$module.lean" .
+          cp "$module.lean" "$ev/"
+          lake env lean --deps "$PWD/$module.lean" | tee "$ev/$module.deps.log"
+          set +e
+          lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.lean.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "EXIT_CODE=$rc" | tee -a "$ev/$module.lean.log"
+          test "$rc" = 0
+          sha256sum "$module.lean" "$LEAN_PATH/$module.olean" | tee "$ev/$module-hashes.log"
+          python3 - "$ev" "$module" <<'PY'
+          import pathlib,re,json,sys
+          ev=pathlib.Path(sys.argv[1]); module=sys.argv[2]
+          src=(ev/(module+".lean")).read_text()
+          log=(ev/(module+".lean.log")).read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          assert len(names)==3 and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"sorryAx|declaration uses 'sorry'|error:",log)
+          (ev/(module+"-audit.json")).write_text(json.dumps(found,indent=2))
+          print("P878_AUDIT_ACCEPTED",len(found))
+          PY
       - name: Preserve original evidence
         if: always()
         shell: bash
