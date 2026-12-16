@@ -1616,7 +1616,7 @@ jobs:
           ev="$RUNNER_TEMP/p86-evidence"
           export LEAN_PATH="$PWD/.p86-final-local-cache"
           failed=0
-          for module in P87_8za_AmplitudeLiteral P87_8za_AmplitudePunctured P87_8za_ScalarWalkCoupling P87_8za_ScalarTailIndependence P87_8za_PhysicalScalarCoefficients P87_8za_GaugePower P87_8za_GaugeSeries P87_8za_GaugeObservables P87_8za_ComplexGauge P87_8za_ZeroTailBoundary; do
+          for module in P87_8za_AmplitudeLiteral P87_8za_AmplitudePunctured P87_8za_ScalarWalkCoupling P87_8za_ScalarTailIndependence P87_8za_PhysicalScalarCoefficients P87_8za_GaugePower P87_8za_GaugeSeries P87_8za_GaugeObservables P87_8za_ComplexGauge P87_8za_ZeroTailBoundary P87_8za_GlobalGaugeCore P87_8za_GlobalGauge; do
             case "$module" in
               P87_8za_AmplitudeLiteral) expected=1 ;;
               P87_8za_AmplitudePunctured) expected=2 ;;
@@ -1628,6 +1628,8 @@ jobs:
               P87_8za_GaugeObservables) expected=3 ;;
               P87_8za_ComplexGauge) expected=2 ;;
               P87_8za_ZeroTailBoundary) expected=4 ;;
+              P87_8za_GlobalGaugeCore) expected=3 ;;
+              P87_8za_GlobalGauge) expected=3 ;;
             esac
             cp "$GITHUB_WORKSPACE/experiments/p86-final/$module.lean" .
             cp "$module.lean" "$ev/"
