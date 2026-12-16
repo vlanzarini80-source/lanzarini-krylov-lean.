@@ -1,7 +1,6 @@
-name = "LanzariniKrylov"
+name = "LanzariniKrylovBridge"
 version = "0.1.0"
 defaultTargets = []
-
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

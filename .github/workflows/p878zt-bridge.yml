@@ -1,0 +1,68 @@
+name: P878zt isolated OriginalBridge audit
+on:
+  push:
+    branches: [research/p878zt-bridge-isolated]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify recovered checkpoint dependency bytes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bridge-src" "$RUNNER_TEMP/bridge-evidence"
+          cat bridge-input/part-*.bin > "$RUNNER_TEMP/bridge-input.zip"
+          echo "a8d1b7439eb879fbe99ee81473e923ad6ebd2271e895d3f61cb2cde8f197956f  $RUNNER_TEMP/bridge-input.zip" | sha256sum -c | tee "$RUNNER_TEMP/bridge-evidence/archive.log"
+          python3 -m zipfile -t "$RUNNER_TEMP/bridge-input.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/bridge-input.zip" "$RUNNER_TEMP/bridge-src"
+          (cd "$RUNNER_TEMP/bridge-src"; sha256sum -c MANIFEST.sha256) | tee "$RUNNER_TEMP/bridge-evidence/manifest.log"
+      - name: Lean and Mathlib pinned runtime
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean --version | tee "$RUNNER_TEMP/bridge-evidence/lean-version.log"
+          grep -F '797c613eb9b6d4ec95db23e3e00af9ac6657f24b' "$RUNNER_TEMP/bridge-evidence/lean-version.log"
+          lake update 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/lake-update.log"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+          lake exe cache get 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/mathlib-cache.log"
+      - name: Compile only the original bridge and audit axioms
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP/bridge-src:$(lake env printenv LEAN_PATH)"
+          cd "$RUNNER_TEMP/bridge-src"
+          cp P87_8zs_OriginalBridge.lean "$RUNNER_TEMP/bridge-evidence/"
+          cat >> P87_8zs_OriginalBridge.lean <<'EOF'
+          #print axioms Lanzarini.p878zs_bridge_jacobi_eq
+          #print axioms Lanzarini.p878zs_bridge_K_eq
+          #print axioms Lanzarini.p878zs_bridge_Q_eq
+          #print axioms Lanzarini.p878zs_bridge_bump_eq
+          #print axioms Lanzarini.p878zs_no_fact_critical_beta_lt_one
+          EOF
+          lean -j 1 -o P87_8zs_OriginalBridge.olean P87_8zs_OriginalBridge.lean 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/bridge.log"
+          cp P87_8zs_OriginalBridge.olean "$RUNNER_TEMP/bridge-evidence/"
+          python3 - <<'PY'
+          import re, pathlib, os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"bridge-evidence"/"bridge.log"
+          s=p.read_text()
+          allowed={"propext","Classical.choice","Quot.sound"}
+          a=re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",s)
+          b=re.findall(r"'([^'\n]+)' does not depend on any axioms",s)
+          assert len(a)+len(b)==5
+          assert all(set(t.strip() for t in raw.split(",") if t.strip())<=allowed for _,raw in a)
+          assert "sorryAx" not in s and "error:" not in s
+          print("BRIDGE_AUDIT_ACCEPTED",len(a)+len(b))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P878zt-bridge-evidence
+          path: ${{ runner.temp }}/bridge-evidence
