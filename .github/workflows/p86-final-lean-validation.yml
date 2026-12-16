@@ -1492,6 +1492,61 @@ jobs:
             fi
           done
           test "$failed" = 0
+      - name: P87.8y explicit Jacobi walks and fixed-defect residuals
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/p86-base"
+          ev="$RUNNER_TEMP/p86-evidence"
+          export LEAN_PATH="$PWD/.p86-final-local-cache"
+          failed=0
+          for module in P87_8y_WalkMonomials P87_8y_MatrixWalkExpansion P87_8y_DefectSummands P87_8y_FixedScalarFactor P87_8y_ZeroDiagonalParity; do
+            case "$module" in
+              P87_8y_WalkMonomials) expected=8 ;;
+              P87_8y_MatrixWalkExpansion) expected=6 ;;
+              P87_8y_DefectSummands) expected=4 ;;
+              P87_8y_FixedScalarFactor) expected=2 ;;
+              P87_8y_ZeroDiagonalParity) expected=4 ;;
+            esac
+            cp "$GITHUB_WORKSPACE/experiments/p86-final/$module.lean" .
+            cp "$module.lean" "$ev/"
+            if ! lake env lean --deps "$PWD/$module.lean" 2>&1 | tee "$ev/$module.deps.log"; then
+              failed=1
+            fi
+            set +e
+            lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.lean.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            echo "EXIT_CODE=$rc" | tee -a "$ev/$module.lean.log"
+            if [ "$rc" != 0 ]; then
+              failed=1
+              continue
+            fi
+            sha256sum "$module.lean" "$LEAN_PATH/$module.olean" | tee "$ev/$module-hashes.log"
+            if ! python3 - "$ev" "$module" "$expected" <<'PY'
+          import pathlib,re,json,sys
+          ev=pathlib.Path(sys.argv[1]); module=sys.argv[2]; expected=int(sys.argv[3])
+          src=(ev/(module+".lean")).read_text()
+          log=(ev/(module+".lean.log")).read_text()
+          names=set("Lanzarini."+x for x in re.findall(r"(?m)^theorem\s+(\w+)",src))
+          found={}
+          for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log):
+              assert n not in found
+              found[n]=sorted(x.strip() for x in raw.split(",") if x.strip())
+          for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
+              assert n not in found
+              found[n]=[]
+          (ev/(module+"-audit.json")).write_text(json.dumps(found,indent=2))
+          assert len(names)==expected and names==set(found)
+          assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
+          assert not re.search(r"\bsorryAx\b|declaration uses 'sorry'|error:",log)
+          print("P878Y_AUDIT_ACCEPTED",module,len(found))
+          PY
+            then
+              failed=1
+            fi
+          done
+          test "$failed" = 0
       - name: Preserve original evidence
         if: always()
         shell: bash
