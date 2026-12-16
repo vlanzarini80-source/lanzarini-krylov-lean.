@@ -35,7 +35,6 @@ theorem p878_Kprime_linear_bound (a b : ℕ → ℝ) (C R S : ℝ)
     rw [norm_mul,norm_mul,norm_pow,norm_pow,Complex.norm_real,Complex.norm_real,
       Real.norm_eq_abs,Real.norm_eq_abs,abs_of_pos hS]
     gcongr
-    exact ht.le
   have hz : c 0 = 0 := by
     simp [c,p878_derivativeCoeff,p878_coeff_one a b 1 (by decide)]
   have he : (∑' k, c k*(t:ℂ)^k) = ∑' k, c (k+1)*(t:ℂ)^(k+1) := by
@@ -118,7 +117,7 @@ theorem p878_deficit_transfer_eventually (M : ℕ) (hM : 1 < M)
     have hf := p878_Kprime_linear_bound a d C R S hC hR hS hSR hCR ha
       (p877_cut_growth M b C hC hb) 0 (by simpa using hS)
     simp only [abs_zero,mul_zero,abs_nonpos_iff] at hi hf
-    simp [p878_deficit,hi,hf,d]
+    simp [p878_deficit,hi,hf,d,show 2*M-2 ≠ 0 by omega]
   have hdg := p877_cut_growth M b C hC hb
   have hi := p878_Kprime_linear_bound a b C R S hC hR hS hSR hCR ha hb t ht
   have hf := p878_Kprime_linear_bound a d C R S hC hR hS hSR hCR ha hdg t ht
