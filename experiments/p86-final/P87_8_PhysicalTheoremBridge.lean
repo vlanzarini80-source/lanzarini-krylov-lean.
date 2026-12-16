@@ -24,7 +24,8 @@ theorem p878_cut_matrix_step (M : ℕ) (a b : ℕ → ℝ) (x : ℕ → ℂ)
     · have h' : i ≠ j := Ne.symm h
       by_cases h1 : j.val = i.val+1
       · have h2 : j.val+1 ≠ i.val := by omega
-        simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h2,show i.val+1 ≠ i.val by omega]
+        have h3 : i.val+1+1 ≠ i.val := by omega
+        simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h2,h3,show i.val+1 ≠ i.val by omega]
       · by_cases h2 : j.val+1 = i.val
         · have hv : j.val = i.val-1 := by omega
           have h1' : i.val+1 ≠ j.val := Ne.symm h1
