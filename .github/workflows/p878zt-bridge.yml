@@ -38,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           export LEAN_PATH="$RUNNER_TEMP/bridge-src:$(lake env printenv LEAN_PATH)"
+          export ELAN_TOOLCHAIN=leanprover/lean4:v4.24.0
           cd "$RUNNER_TEMP/bridge-src"
           cp P87_8zs_OriginalBridge.lean "$RUNNER_TEMP/bridge-evidence/"
           cat >> P87_8zs_OriginalBridge.lean <<'EOF'
