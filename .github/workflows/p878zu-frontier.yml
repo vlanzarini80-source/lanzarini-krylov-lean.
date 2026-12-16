@@ -63,7 +63,7 @@ jobs:
           s=p.read_text()
           a=re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",s)
           b=re.findall(r"'([^'\n]+)' does not depend on any axioms",s)
-          assert len(a)+len(b)==6
+          assert len(a)+len(b)==7
           assert all(set(t.strip() for t in raw.split(",") if t.strip())<={"propext","Classical.choice","Quot.sound"} for _,raw in a)
           assert "sorryAx" not in s and "error:" not in s
           print("FRONTIER_AUDIT_ACCEPTED",len(a)+len(b))
