@@ -1,0 +1,75 @@
+name: P878zu isolated frontier audit
+on:
+  push:
+    branches: [research/p878zu-frontier-isolated]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify recovered checkpoint dependency bytes
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bridge-src" "$RUNNER_TEMP/bridge-evidence"
+          cat bridge-input/part-*.bin > "$RUNNER_TEMP/bridge-input.zip"
+          echo "a8d1b7439eb879fbe99ee81473e923ad6ebd2271e895d3f61cb2cde8f197956f  $RUNNER_TEMP/bridge-input.zip" | sha256sum -c | tee "$RUNNER_TEMP/bridge-evidence/archive.log"
+          python3 -m zipfile -t "$RUNNER_TEMP/bridge-input.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/bridge-input.zip" "$RUNNER_TEMP/bridge-src"
+          (cd "$RUNNER_TEMP/bridge-src"; sha256sum -c MANIFEST.sha256) | tee "$RUNNER_TEMP/bridge-evidence/manifest.log"
+      - name: Lean and Mathlib pinned runtime
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lean --version | tee "$RUNNER_TEMP/bridge-evidence/lean-version.log"
+          grep -F '797c613eb9b6d4ec95db23e3e00af9ac6657f24b' "$RUNNER_TEMP/bridge-evidence/lean-version.log"
+          lake update 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/lake-update.log"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+          lake exe cache get 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/mathlib-cache.log"
+      - name: Verify incremental delta
+        run: |
+          set -euo pipefail
+          for p in zu-input/part-*.b64; do base64 -d "$p"; done > "$RUNNER_TEMP/zu-delta.zip"
+          echo "c39c5b6a250c0c0aa72d52efcad3e673c693c94dcf1ebf1b915426f85e0bf9ab  $RUNNER_TEMP/zu-delta.zip" | sha256sum -c
+          python3 -m zipfile -e "$RUNNER_TEMP/zu-delta.zip" "$RUNNER_TEMP/bridge-src"
+          (cd "$RUNNER_TEMP/bridge-src"; sha256sum -c ZU_MANIFEST.sha256) | tee "$RUNNER_TEMP/bridge-evidence/zu-manifest.log"
+      - name: Compile only the frontier theorem
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP/bridge-src:$(lake env printenv LEAN_PATH)"
+          export ELAN_TOOLCHAIN=leanprover/lean4:v4.24.0
+          cp zu-input/P87_8zu_SemiInfinite.lean "$RUNNER_TEMP/bridge-src/"
+          cd "$RUNNER_TEMP/bridge-src"
+          cp P87_8zu_SemiInfinite.lean "$RUNNER_TEMP/bridge-evidence/"
+          python3 - <<'PY'
+          import re,pathlib
+          p=pathlib.Path("P87_8zu_SemiInfinite.lean")
+          s=p.read_text()
+          p.write_text(s+"\n"+"\n".join("#print axioms Lanzarini."+x for x in re.findall(r"^theorem (p878zu_\w+)",s,re.M))+"\n")
+          PY
+          lean -j 1 -o P87_8zu_SemiInfinite.olean P87_8zu_SemiInfinite.lean 2>&1 | tee "$RUNNER_TEMP/bridge-evidence/frontier.log"
+          cp P87_8zu_SemiInfinite.olean "$RUNNER_TEMP/bridge-evidence/"
+          python3 - <<'PY'
+          import re,pathlib,os
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"bridge-evidence"/"frontier.log"
+          s=p.read_text()
+          a=re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",s)
+          b=re.findall(r"'([^'\n]+)' does not depend on any axioms",s)
+          assert len(a)+len(b)==6
+          assert all(set(t.strip() for t in raw.split(",") if t.strip())<={"propext","Classical.choice","Quot.sound"} for _,raw in a)
+          assert "sorryAx" not in s and "error:" not in s
+          print("FRONTIER_AUDIT_ACCEPTED",len(a)+len(b))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: P878zu-frontier-evidence
+          path: ${{ runner.temp }}/bridge-evidence
