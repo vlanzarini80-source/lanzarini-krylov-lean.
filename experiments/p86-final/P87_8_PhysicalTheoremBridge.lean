@@ -24,11 +24,13 @@ theorem p878_cut_matrix_step (M : ℕ) (a b : ℕ → ℝ) (x : ℕ → ℂ)
     · have h' : i ≠ j := Ne.symm h
       by_cases h1 : j.val = i.val+1
       · have h2 : j.val+1 ≠ i.val := by omega
-        simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h1.symm,h2]
+        simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h2,show i.val+1 ≠ i.val by omega]
       · by_cases h2 : j.val+1 = i.val
         · have hv : j.val = i.val-1 := by omega
           have h1' : i.val+1 ≠ j.val := Ne.symm h1
-          simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h1',h2,hv]
+          have hv1 : i.val-1+1 = i.val := by omega
+          have hv2 : i.val+1 ≠ i.val-1 := by omega
+          simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h1',h2,hv,hv1,hv2]
         · have h1' : i.val+1 ≠ j.val := Ne.symm h1
           simp [A,jacobiComplex,jacobiReal,jacobiRealEntry,p878_finA,p878_finB,h,h',h1,h1',h2]
   change _ = ∑ j : Fin M, A i j * x j.val
@@ -210,7 +212,7 @@ theorem p878_physical_prefix_error (M r : ℕ) (hM : r+5 ≤ M)
   have ht := p878_deficit_transfer_bigO M (by omega) a b C R S hC hR hS hSR hCR ha hb hb1
   have hr := p878_bigO_order_reduce _ _ _ (p878_cutoff_order r M hM) ht
   have he := p878_cut_matrix_deficit M (by omega) a b z hz C hC ha hb
-  apply (hr.filter_mono nhdsWithin_le_nhds).congr' _ Filter.EventuallyEq.rfl
+  apply (hr.mono nhdsWithin_le_nhds).congr' _ Filter.EventuallyEq.rfl
   filter_upwards [he.filter_mono nhdsWithin_le_nhds] with t ht
   rw [ht]
 
@@ -235,7 +237,7 @@ theorem p878_semi_theorem81 (M r : ℕ) (hM : r+5 ≤ M)
   change (fun t => p86_91_D M A B z t - p86_paper_C M A B r z*t^(2*r+6)) =O[𝓝[≠] 0] _ at hf
   rw [p878_prefix_coefficient M a b r (by omega) z hz] at hf
   have he := p87_physical_bridge M A B z hz (by omega) (by simpa [B,p878_finB,hz] using (hp 0).ne')
-  have hF : (fun t => p87_physical_D M A B z t - p878_paperCoefficient a b r*t^(2*r+6)) =O[𝓝[≠] 0] _ := by
+  have hF : (fun t => p87_physical_D M A B z t - p878_paperCoefficient a b r*t^(2*r+6)) =O[𝓝[≠] 0] (fun t : ℝ => t^(2*r+8)) := by
     apply hf.congr' _ Filter.EventuallyEq.rfl
     filter_upwards [he] with t ht
     rw [ht]
