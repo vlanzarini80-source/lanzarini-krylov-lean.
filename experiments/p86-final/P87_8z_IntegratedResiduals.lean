@@ -77,7 +77,7 @@ theorem p878z_lemma51_amplitude (N : ℕ) (a c b : Fin N → ℝ) (n : ℕ)
 
 -- Lemma 7.1: fixed first actual diagonal defect, NOT a uniform-in-defect family.
 theorem p878z_lemma71_scalar (N : ℕ) (a b : Fin N → ℝ) (m : ℕ)
-    (hm : 3≤m) (ha : ∀ j : Fin N, j.val<m → a j=0)
+    (hm : 3 ≤ m) (ha : ∀ j : Fin N, j.val < m → a j=0)
     (z i : Fin N) (hz : z.val=0) (hi : i.val=m) (hd : a i≠0) :
     let Q : ℝ → ℝ := fun t => (jacobiInner
       (krylovCenteredState (jacobiState N a b t (p86_G_e0 z)))
