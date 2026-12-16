@@ -39,6 +39,7 @@ theorem p878zu_symmetric_term (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm
   unfold p878zu_qTerm
   dsimp only
   rw [p878zu_flat_Q_zero,sub_zero]
+  rfl
 
 theorem p878zu_symmetric_dist (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤ m) :
     p878zl_dataDist 1 (p878zn_scaledBump t m) p878zk_edges
