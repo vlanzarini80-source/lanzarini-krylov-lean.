@@ -13,9 +13,9 @@ theorem p878zu_flat_Q_zero (N : ℕ) (z : Fin N) (r : ℕ) :
 
 theorem p878zu_neg_admissible (A β : ℝ) (a b : ℕ → ℝ) (h : p878zl_admissible A β a b) :
     p878zl_admissible A β (fun n => -a n) b := by
-  exact ⟨by rw [h.1,neg_zero],fun n => by simpa only [abs_neg] using h.2.1 n,h.2.2⟩
+  exact ⟨by simp [h.1],fun n => by simpa only [abs_neg] using h.2.1 n,h.2.2⟩
 
-theorem p878zu_symmetric_term (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤m)
+theorem p878zu_symmetric_term (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤ m)
     (r : ℕ) :
     p878zl_dataTerm 1 (p878zn_scaledBump t m) p878zk_edges
       (fun n => -p878zn_scaledBump t m n) p878zk_edges r = 2*p878zu_qTerm t m r := by
@@ -39,16 +39,15 @@ theorem p878zu_symmetric_term (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm
   unfold p878zu_qTerm
   dsimp only
   rw [p878zu_flat_Q_zero,sub_zero]
-  rfl
 
-theorem p878zu_symmetric_dist (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤m) :
+theorem p878zu_symmetric_dist (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤ m) :
     p878zl_dataDist 1 (p878zn_scaledBump t m) p878zk_edges
       (fun n => -p878zn_scaledBump t m n) p878zk_edges = 2*(∑' r, p878zu_qTerm t m r) := by
   unfold p878zl_dataDist
   simp_rw [p878zu_symmetric_term t ht ht1 m hm]
   rw [tsum_mul_left]
 
-theorem p878zu_semifinite_tail (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤m) :
+theorem p878zu_semifinite_tail (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤ m) :
     p878zl_dataDist 1 (p878zn_scaledBump t m) p878zk_edges
       (fun n => -p878zn_scaledBump t m n) p878zk_edges*(m.factorial:ℝ)^2 ≤
         6*p878zu_q m*p878zr_expSum 12 := by
@@ -56,7 +55,7 @@ theorem p878zu_semifinite_tail (t : ℝ) (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (h
   linarith [p878zu_physical_tail t ht ht1 m hm]
 
 theorem p878zu_scaled_tail (β R t : ℝ) (hβ : 0<β) (hR : 0<R) (hr : β*R=1)
-    (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤m) :
+    (ht : 0≤t) (ht1 : t≤1) (m : ℕ) (hm : 1≤ m) :
     p878zl_dataDist R (p878zp_scale β (p878zn_scaledBump t m)) (p878zp_scale β p878zk_edges)
       (p878zp_scale β (fun n => -p878zn_scaledBump t m n)) (p878zp_scale β p878zk_edges) *
       (m.factorial:ℝ)^2 ≤ max 1 β*(6*p878zu_q m*p878zr_expSum 12) := by
@@ -74,14 +73,14 @@ theorem p878zu_scaled_tail (β R t : ℝ) (hβ : 0<β) (hR : 0<R) (hr : β*R=1)
     _ ≤ _ := mul_le_mul_of_nonneg_left (p878zu_semifinite_tail t ht ht1 m hm) (by positivity)
 
 theorem p878zu_no_critical_beta_eq_one (A β R α H : ℝ)
-    (hA : 1≤A) (hβ : 0<β) (hβA : β≤A) (hR : 0<R)
+    (hA : 1≤ A) (hβ : 0<β) (hβA : β≤ A) (hR : 0<R)
     (hr : β*R=1) (hα : 0<α) (hH : 0≤H) :
     ¬ p878zm_modulusFor A β R (p878zm_fact (2*α)) (p878zm_fact (2*α))
       (fun t => H*(max 0 t)^α) := by
   intro h
   let C := max 1 β*(6*p878zr_expSum 12)
   have hC : 0≤C := by dsimp [C]; exact mul_nonneg (by positivity) (mul_nonneg (by norm_num) (p878zr_expSum_nonneg _ (by norm_num)))
-  have hz (m : ℕ) (hm : 1≤m) : 2*β ≤ H*(C*p878zu_q m)^α := by
+  have hz (m : ℕ) (hm : 1≤ m) : 2*β ≤ H*(C*p878zu_q m)^α := by
     let a := p878zn_scaledBump 1 m
     let b := p878zk_edges
     let c : ℕ→ℝ := fun n => -a n
