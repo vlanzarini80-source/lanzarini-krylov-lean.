@@ -82,7 +82,7 @@ theorem triangle_step (B : ℕ→ℝ) (D : ℝ) (x y : ℕ→ℝ) (L : ℕ→ℕ
     _ ≤ |y n| + |∑ j ∈ range n,L n j*x j| := abs_sub _ _
     _ ≤ Y*D + ∑ j ∈ range n, |L n j*x j| :=
       add_le_add hy (Finset.abs_sum_le_sum_abs _ _)
-    _ ≤ Y*D + ∑ j ∈ range n, |L n j|*H := by
+    _ ≤ Y*D + ∑ j ∈ range n, |L n j| * H := by
       gcongr with j hj
       rw [abs_mul]
       exact mul_le_mul_of_nonneg_left (hx j (mem_range.mp hj)) (abs_nonneg _)

@@ -84,6 +84,7 @@ theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0<β) (ha : β<a) (hA : a�
   intro R hR huδ
   let u := β*R-1
   have hu : 0<u := by dsimp [u]; linarith
+  have ha0 : 0<a := hβ.trans ha
   have hu8 : u≤1/8 := by
     apply huδ.trans
     dsimp [δ]
@@ -140,6 +141,7 @@ theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0<β) (ha : β<a) (hA : a�
     convert hh using 1 <;> ring
   have h1 := div_le_div_of_nonneg_right hgain hF.le
   have h2 := mul_le_mul_of_nonneg_left hbound (sq_nonneg u)
+  rw [mul_assoc (Real.exp 2)]
   change β^2*(2*(1-u)^2-u)/(Real.exp 2*F) ≤ u^2*bestConstant A β R
   convert h1.trans (show u^2*gain β R m/F ≤ u^2*bestConstant A β R by
     convert h2 using 1 <;> ring) using 1 <;> ring

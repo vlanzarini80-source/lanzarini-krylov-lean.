@@ -2,6 +2,7 @@ import Originality07_Physical
 namespace Lanzarini.Originality07
 open Originality06
 noncomputable section
+set_option maxHeartbeats 800000 in
 
 -- Right-hand limit expressed without a filter convention:
 -- for every error eps there is a uniform (A,beta,eps)-dependent neighbourhood.
@@ -60,12 +61,13 @@ theorem bestConstant_exact_limit (A β : ℝ) (hβ : 0<β) (hA : β<A) :
       exact hh.trans htail
     · rw [max_eq_left (le_of_not_ge h)] at hh
       exact hh.trans (hHsmall.trans (by nlinarith))
+  have ha0 : 0<a := hβ.trans ha
   let F := (1+(a/β)^2*η)*(a+β)
   have hF : 0<F := by dsimp [F]; positivity
   have haD : a/β≤1+η := (div_le_iff₀ hβ).mpr (by linarith)
   have hT : (a/β)^2≤(1+η)^2 := pow_le_pow_left₀ (by positivity) haD 2
   have hT' : (a/β)^2≤2 := by nlinarith [mul_nonneg hη.le (show 0≤1/8-η by linarith)]
-  have hFa : 1+(a/β)^2*η≤1+2*η := by nlinarith [mul_le_mul_of_nonneg_right hT' hη.le]
+  have hFa : 1+(a/β)^2*η≤1+2*η := add_le_add_left (mul_le_mul_of_nonneg_right hT' hη.le) 1
   have hFb : a+β≤β*(2+η) := by linarith
   have hFupper : F≤2*β*(1+4*η) := by
     calc
@@ -77,8 +79,8 @@ theorem bestConstant_exact_limit (A β : ℝ) (hβ : 0<β) (hA : β<A) :
   have hnumer : 2*(1-3*η)≤2*(1-u)^2-u := by nlinarith [sq_nonneg u]
   have hnumpos : 0≤2*(1-3*η) := by linarith
   have hlower : L*(1-7*η)≤u^2*bestConstant A β R := by
-    have hh := hlow R hR hu0
-    change β^2*(2*(1-u)^2-u)/(Real.exp 2*F)≤u^2*bestConstant A β R at hh
+    have hh : β^2*(2*(1-u)^2-u)/(Real.exp 2*F)≤u^2*bestConstant A β R := by
+      simpa [F,u,mul_assoc] using hlow R hR hu0
     apply le_trans _ hh
     calc
       _ ≤ L*((1-3*η)/(1+4*η)) := by

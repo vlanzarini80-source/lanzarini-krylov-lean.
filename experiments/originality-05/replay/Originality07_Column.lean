@@ -41,7 +41,9 @@ theorem column_envelope (T r : ℝ) (hT : 1≤T) (hr : 0<r) :
       have h1 : 72*T/r≤(s:ℝ) := by linarith
       have h2 := (div_le_iff₀ hr).mp h1
       have h3 : 72*T/(s:ℝ)≤r := (div_le_iff₀ (by positivity : 0<(s:ℝ))).mpr (by linarith)
-      linarith
+      calc
+        _ = 72*T/(s:ℝ) := by ring
+        _ ≤ r := h3
     calc
       _ ≤ (48*T/(s:ℝ))^k*(3/2:ℝ)^k := mul_le_mul_of_nonneg_right hh (by positivity)
       _ = (48*T/(s:ℝ)*(3/2))^k := by rw [mul_pow]
