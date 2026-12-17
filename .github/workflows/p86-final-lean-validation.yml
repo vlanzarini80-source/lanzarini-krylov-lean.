@@ -53,7 +53,7 @@ jobs:
           ev="$RUNNER_TEMP/p86-evidence"
           src="$GITHUB_WORKSPACE/experiments/originality-05"
           export LEAN_PATH="$RUNNER_TEMP/originality-05-olean"
-          for module in Originality05_Pascal Originality05_TurnLocal Originality05_Reflection Originality05_WordCounts Originality05_CountBound Originality05_EdgeBudget Originality05_FirstHitExist Originality05_WeightBound Originality05_ReflectionCount; do
+          for module in Originality05_Pascal Originality05_TurnLocal Originality05_Reflection Originality05_WordCounts Originality05_CountBound Originality05_EdgeBudget Originality05_FirstHitExist Originality05_WeightBound Originality05_ReflectionCount Originality05_Pivot Originality05_MonomialRatio; do
             cp "$src/$module.lean" "$ev/"
             cp "$src/$module.lean" "$PWD/$module.lean"
             lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.lean.log"
@@ -63,7 +63,7 @@ jobs:
           import pathlib,re,json,sys
           ev=pathlib.Path(sys.argv[1])
           names={}
-          for module in ("Originality05_Pascal","Originality05_TurnLocal","Originality05_Reflection","Originality05_WordCounts","Originality05_CountBound","Originality05_EdgeBudget","Originality05_FirstHitExist","Originality05_WeightBound","Originality05_ReflectionCount"):
+          for module in ("Originality05_Pascal","Originality05_TurnLocal","Originality05_Reflection","Originality05_WordCounts","Originality05_CountBound","Originality05_EdgeBudget","Originality05_FirstHitExist","Originality05_WeightBound","Originality05_ReflectionCount","Originality05_Pivot","Originality05_MonomialRatio"):
               src=(ev/(module+".lean")).read_text()
               log=(ev/(module+".lean.log")).read_text()
               expected=set("Lanzarini.Originality05."+n for n in re.findall(r"(?m)^theorem\s+(\w+)",src))
@@ -74,7 +74,7 @@ jobs:
               assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
               assert not re.search(r"\bsorryAx\b|declaration uses 'sorry'|error:",log)
               names.update(found)
-          assert len(names)==35
+          assert len(names)==43
           (ev/"originality05-audit.json").write_text(json.dumps(names,indent=2))
           print("ORIGINALITY05_PARTIAL_KERNEL_AUDIT",len(names))
           PY
@@ -90,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: originality05b-expanded-validation
+          name: originality05b-pivot-validation
           path: ${{ runner.temp }}/p86-evidence
           include-hidden-files: true
           if-no-files-found: error
