@@ -224,3 +224,8 @@ Originality09_Scalar
 Originality09_Multi
 Originality09_Necessary
 Originality09_ConcentrationCore
+Originality10_Residual
+Originality10_Factors
+Originality10_Product
+Originality10_Prefix
+Originality10_Classification
