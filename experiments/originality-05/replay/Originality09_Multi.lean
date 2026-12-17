@@ -90,7 +90,8 @@ theorem param_ratio_le_best (A β R : ℝ) (hβ : 0 < β) (hA : β ≤ A) (hR : 
   rintro _ ⟨n,rfl⟩
   unfold p878zl_paramTerm
   apply max_le
-  · simp <;> positivity
+  · simp only [sub_self,abs_zero,mul_zero]
+    exact mul_nonneg hc.1 hD.le
   · exact hc.2 b d hb hd n
 
 def scaledRatio (β R : ℝ) (b d : ℕ → ℝ) : ℝ :=
@@ -150,7 +151,9 @@ theorem infinite_tail_extremizers (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
   have hQ1 : u^2*(W/D) ≤ L+1 := by linarith
   obtain ⟨N,hN⟩ := tailChain_KDist_small A β R hβ hA.le hR0.le v hv (η*D) (mul_pos hη hD)
   let k := max (max N (m+1)) M
-  refine ⟨k,by dsimp [k]; omega,by dsimp [k,m]; omega,?_⟩
+  refine ⟨k,le_max_right _ _,?_,?_⟩
+  · change m+1 ≤ k
+    exact (le_max_right N (m+1)).trans (le_max_left (max N (m+1)) M)
   intro j hj
   let b := tailChain A v j
   let E := originality02_KDist R b d
@@ -166,7 +169,9 @@ theorem infinite_tail_extremizers (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
   have hPlow : W ≤ P := by
     have hh := param_cell_lower A β hβ b d hb hd m
     rw [hbmain] at hh
-    simpa [W,d,baseChain,abs_of_pos (sub_pos.mpr ha)] using hh
+    change factWeight m * |a-β| ≤ P at hh
+    rw [abs_of_pos (sub_pos.mpr ha)] at hh
+    exact hh
   have hEup : E ≤ (1+η)*D := by
     have h := KDist_triangle A β R hβ hR0.le b v d hb hv hd
     have hh := hN j hjN
@@ -177,7 +182,9 @@ theorem infinite_tail_extremizers (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
   have hWE : W ≤ C*E := by
     have hh := hCbound b d hb hd m
     rw [hbmain] at hh
-    simpa [W,d,baseChain,abs_of_pos (sub_pos.mpr ha),E] using hh
+    change factWeight m * |a-β| ≤ C*E at hh
+    rw [abs_of_pos (sub_pos.mpr ha)] at hh
+    exact hh
   have hE : 0 < E := by
     by_contra! h
     exact (not_le_of_gt hW) (hWE.trans (mul_nonpos_of_nonneg_of_nonpos hC h))
