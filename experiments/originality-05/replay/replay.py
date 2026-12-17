@@ -4,7 +4,7 @@ out.mkdir(exist_ok=True,parents=True)
 os.environ['LEAN_PATH']=str(out)+':'+':'.join(str(pathlib.Path(p).resolve()) for p in os.environ.get('LEAN_PATH','').split(':') if p)
 order=(src/'dependency-order.txt').read_text().splitlines()
 deps={m:{i for line in (src/(m+'.lean')).read_text().splitlines() if line.startswith('import ') for i in line.split()[1:] if i in order} for m in order}
-done=set(); pending=set(order); running={}; audit={}
+done=set(); pending=set(order); running={}; audit={}; failures={}
 def compile(m):
  p=src/(m+'.lean')
  log=ev/(m+'.lean.log')
@@ -30,16 +30,23 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
    if len(running)>=3: break
    if m in pending and deps[m]<=done:
     pending.remove(m);running[pool.submit(compile,m)]=m
-  assert running,'dependency deadlock'
+  if not running:
+   raise RuntimeError(f'dependency deadlock or failed prerequisite: {sorted(pending)}; failures: {failures}')
   finished,_=concurrent.futures.wait(running,return_when=concurrent.futures.FIRST_COMPLETED)
   for f in finished:
-   m=running.pop(f);audit.update(f.result());done.add(m)
+   m=running.pop(f)
+   try:
+    audit.update(f.result())
+   except Exception as e:
+    failures[m]=str(e); print(str(e),flush=True); continue
+   done.add(m)
    (ev/'originality05d-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality05D.')},indent=2))
    (ev/'originality06-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality06.')},indent=2))
    (ev/'originality07-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality07.')},indent=2))
    (ev/'originality08-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality08.')},indent=2))
    (ev/'originality09-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality09.')},indent=2))
    print('COMPILED',m,len(done),'/',len(order),'new audits',len(audit),flush=True)
+assert not failures, failures
 assert len(done)==len(order)==226
 assert len(audit)==135,len(audit)
 assert sum(k.startswith('Lanzarini.Originality05D.') for k in audit)==65

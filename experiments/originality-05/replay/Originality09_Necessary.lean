@@ -155,7 +155,7 @@ theorem physical_profile_envelope (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
   apply (le_of_mul_le_mul_right ?_ hD)
   change (u^2*(factWeight n*|b (n+1)-d (n+1)|/D))*(b (n+1)+d (n+1))*D ≤ _
   have heq : (u^2*(factWeight n*|b (n+1)-d (n+1)|/D))*(b (n+1)+d (n+1))*D =
-      u^2*(factWeight n*|b (n+1)-d (n+1)|*(b (n+1)+d (n+1))) := by
+      u^2*(factWeight n*|b (n+1)-d (n+1)| *(b (n+1)+d (n+1))) := by
     field_simp [show D ≠ 0 from hD.ne'] <;> ring
   rw [heq]
   exact hfin
