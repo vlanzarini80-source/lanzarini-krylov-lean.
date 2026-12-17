@@ -80,10 +80,10 @@ theorem physical_uniform_residual (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
   have hrow (j : ℕ) : ∑ i ∈ range j, |weightedL b d j i| ≤ B j :=
     weighted_row_bound T (weightedL b d) j (weightedL_bound A β hβ b d hb hd j)
   have hsec := normalized_secant A β hβ b d hb hd
-  have hdiff : | |weightedX b d n| - |weightedY b d n| | ≤
+  have hdiff : abs (|weightedX b d n| - |weightedY b d n|) ≤
       |weightedX b d n-weightedY b d n| := abs_abs_sub_abs_le_abs_sub _ _
   rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
-  change u^2*| |weightedX b d n| - |weightedY b d n| | ≤ e*D
+  change u^2*abs (|weightedX b d n| - |weightedY b d n|) ≤ e*D
   by_cases hn : n<N
   · have hhead := finite_head_control B D Y0 N (weightedX b d) (weightedY b d) (weightedL b d)
         hB hD.le hY0
@@ -96,7 +96,7 @@ theorem physical_uniform_residual (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
       linarith
     have hyh := ((hy n).trans (mul_le_mul_of_nonneg_right (gain_head β R hR N n hn) hD.le)).trans
       (mul_le_mul_of_nonneg_right hYH hD.le)
-    have hsmall : | |weightedX b d n| - |weightedY b d n| | ≤ 2*H*D :=
+    have hsmall : abs (|weightedX b d n| - |weightedY b d n|) ≤ 2*H*D :=
       (abs_sub _ _).trans (by rw [abs_abs,abs_abs]; linarith)
     calc
       _ ≤ u^2*(2*H*D) := mul_le_mul_of_nonneg_left hsmall (sq_nonneg u)
@@ -112,7 +112,7 @@ theorem physical_uniform_residual (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
       rw [heq,abs_neg]
       calc
         _ ≤ ∑ j ∈ range n, |weightedL b d n j*weightedX b d j| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ j ∈ range n, |weightedL b d n j|*(C*D/u^2) := by
+        _ ≤ ∑ j ∈ range n, |weightedL b d n j| *(C*D/u^2) := by
           apply sum_le_sum
           intro j hj
           rw [abs_mul]

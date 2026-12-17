@@ -10,8 +10,8 @@ theorem positive_prefix_product {ι : Type*} (s : Finset ι) (u : ι→ℝ) (hu 
   | empty => simp
   | @insert a s ha ih =>
     rw [sum_insert ha,prod_insert ha]
-    have hua := hu a (mem_insert_self _ _)
-    have hus : ∀ i ∈ s, 0≤u i := fun i hi => hu i (mem_insert_of_mem hi)
+    have hua := hu a (Finset.mem_insert_self _ _)
+    have hus : ∀ i ∈ s, 0≤u i := fun i hi => hu i (Finset.mem_insert_of_mem hi)
     have hs : 0≤∑ i ∈ s,u i := sum_nonneg hus
     have h := mul_le_mul_of_nonneg_left (ih hus) (show 0≤1+u a by linarith)
     nlinarith only [h, mul_nonneg hua hs]
@@ -68,8 +68,7 @@ theorem normalizedPivot_prefix_lower (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
     rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add
       (continuous_const.intervalIntegrable 0 1)
       ((continuous_id.mul continuous_const).intervalIntegrable 0 1),intervalIntegral.integral_mul_const]
-    simp [integral_id]
-    ring
+    simp [integral_id] <;> ring
   rw [hEval] at hi
   change _ ≤ meanJ b d n (Fin.last n) at hi
   have he : prefixExcess β b d n = B+D := by unfold prefixExcess; dsimp [B,D]; rw [sum_add_distrib]

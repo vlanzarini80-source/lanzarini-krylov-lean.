@@ -229,3 +229,6 @@ Originality10_Factors
 Originality10_Product
 Originality10_Prefix
 Originality10_Classification
+Originality10_DepthScalar
+Originality10_PrefixUpper
+Originality10_Asymptotic

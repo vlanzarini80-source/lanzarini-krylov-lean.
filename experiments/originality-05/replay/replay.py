@@ -48,8 +48,8 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
    (ev/'originality10-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality10.')},indent=2))
    print('COMPILED',m,len(done),'/',len(order),'new audits',len(audit),flush=True)
 assert not failures, failures
-assert len(done)==len(order)==231
-assert len(audit)==146,len(audit)
+assert len(done)==len(order)==234
+assert len(audit)==150,len(audit)
 assert sum(k.startswith('Lanzarini.Originality05D.') for k in audit)==65
 assert sum(k.startswith('Lanzarini.Originality06.') for k in audit)==25
 print('ORIGINALITY05D_BASELINE_KERNEL_AUDIT',65,flush=True)
@@ -64,5 +64,5 @@ print('ORIGINALITY08_FULL_KERNEL_AUDIT',10,flush=True)
 assert sum(k.startswith('Lanzarini.Originality09.') for k in audit)==18
 print('ORIGINALITY09_FULL_KERNEL_AUDIT',18,flush=True)
 
-assert sum(k.startswith('Lanzarini.Originality10.') for k in audit)==11
-print('ORIGINALITY10_FULL_KERNEL_AUDIT',11,flush=True)
+assert sum(k.startswith('Lanzarini.Originality10.') for k in audit)==15
+print('ORIGINALITY10_FULL_KERNEL_AUDIT',15,flush=True)

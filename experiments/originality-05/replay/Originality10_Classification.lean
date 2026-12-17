@@ -72,7 +72,7 @@ theorem physical_product_approx (A β e : ℝ) (hβ : 0<β) (hA : β≤A) (he : 
     field_simp [hD.ne'] <;> ring
   have hY : u^2*|weightedY b d n| = F*S*D := by
     have hh := forcing_factorization A β R hβ hRp b d hb hd hD n
-    change u^2*|weightedY b d n|/D = (u^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n at hh
+    change u^2*|weightedY b d n| /D = (u^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n at hh
     have hF : F*S = (u^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n := by
       dsimp [F,gainFactor,pivotFactor,bondFactor,S,u]
       field_simp [hβ.ne',hscale.ne',hP.ne',hS0.ne'] <;> ring

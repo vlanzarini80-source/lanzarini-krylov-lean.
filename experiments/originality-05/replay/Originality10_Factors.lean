@@ -33,7 +33,7 @@ theorem distinct_cell_budget (A β R : ℝ) (hβ : 0<β) (hR : 0≤R) (b d : ℕ
       p878zl_admissible C β p878zk_flat v :=
     ⟨hv.1,fun j => (hv.2.1 j).trans (le_max_right _ _),
       fun j => ⟨(hv.2.2 j).1,(hv.2.2 j).2.trans (le_max_right _ _)⟩⟩
-  let f := fun r => |p878zl_dataK p878zk_flat b p878zk_flat d r|*R^r
+  let f := fun r => |p878zl_dataK p878zk_flat b p878zk_flat d r| *R^r
   have hs : Summable f :=
     (p878zl_channel_summable C β (le_max_left _ _) hβ _ _ _ _ (up b hb) (up d hd)).1 R hR
   have hcell (q : ℕ) : f (2*(q+1))=jetCell R b d q := by
@@ -51,11 +51,11 @@ theorem distinct_cell_budget (A β R : ℝ) (hβ : 0<β) (hR : 0≤R) (b d : ℕ
 theorem forcing_factorization (A β R : ℝ) (hβ : 0<β) (hR : 0<R) (b d : ℕ→ℝ)
     (hb : p878zl_admissible A β p878zk_flat b) (hd : p878zl_admissible A β p878zk_flat d)
     (hD : 0<originality02_KDist R b d) (n : ℕ) :
-    (β*R-1)^2*|weightedY b d n|/originality02_KDist R b d =
+    (β*R-1)^2*|weightedY b d n| /originality02_KDist R b d =
       ((β*R-1)^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n := by
   have hp := normalizedPivot_ge_one A β hβ b d hb hd n
   have he := cell_gain_identity A β R hβ hR b d hb hd n
-  change jetCell R b d n*gain β R n = |weightedY b d n|*normalizedPivot β b d n at he
+  change jetCell R b d n*gain β R n = |weightedY b d n| *normalizedPivot β b d n at he
   unfold cellMass
   have hp0 : normalizedPivot β b d n ≠ 0 := by linarith
   have hy : |weightedY b d n| = jetCell R b d n*gain β R n/normalizedPivot β b d n :=
