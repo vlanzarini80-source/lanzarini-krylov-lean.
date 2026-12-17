@@ -202,3 +202,11 @@ Originality05D_Secant
 Originality05C_Forcing
 Originality05D_Normalized
 Originality05D_Final
+Originality06_Upper
+Originality06_Column
+Originality06_Scale
+Originality06_Bump
+Originality06_Norm
+Originality06_Cell
+Originality06_Sharp
+Originality06_Final

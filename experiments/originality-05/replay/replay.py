@@ -11,11 +11,11 @@ def compile(m):
  with log.open('wb') as f:
   r=subprocess.run(['lean','-o',str(out/(m+'.olean')),str(p)],stdout=f,stderr=subprocess.STDOUT,cwd=src)
  if r.returncode: raise RuntimeError(m+': exit '+str(r.returncode)+'\n'+log.read_text()[-5000:])
- if m.startswith('Originality05D_'):
+ if m.startswith(('Originality05D_', 'Originality06_')):
   import shutil
   shutil.copy2(p,ev/p.name)
   shutil.copy2(out/(m+'.olean'),ev/(m+'.olean'))
-  expected={'Lanzarini.Originality05D.'+n for n in re.findall(r'(?m)^theorem\s+(\w+)',p.read_text())}
+  expected={'Lanzarini.'+m.split('_')[0]+'.'+n for n in re.findall(r'(?m)^theorem\s+(\w+)',p.read_text())}
   logs=log.read_text()
   found={n:sorted(a.strip() for a in raw.split(',') if a.strip()) for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",logs)}
   for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",logs):found[n]=[]
@@ -34,8 +34,12 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
   finished,_=concurrent.futures.wait(running,return_when=concurrent.futures.FIRST_COMPLETED)
   for f in finished:
    m=running.pop(f);audit.update(f.result());done.add(m)
-   (ev/'originality05d-audit.json').write_text(json.dumps(audit,indent=2))
+   (ev/'originality05d-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality05D.')},indent=2))
+   (ev/'originality06-audit.json').write_text(json.dumps({k:v for k,v in audit.items() if k.startswith('Lanzarini.Originality06.')},indent=2))
    print('COMPILED',m,len(done),'/',len(order),'new audits',len(audit),flush=True)
-assert len(done)==len(order)==204
-assert len(audit)==65,len(audit)
-print('ORIGINALITY05D_FULL_KERNEL_AUDIT',len(audit),flush=True)
+assert len(done)==len(order)==212
+assert len(audit)==90,len(audit)
+assert sum(k.startswith('Lanzarini.Originality05D.') for k in audit)==65
+assert sum(k.startswith('Lanzarini.Originality06.') for k in audit)==25
+print('ORIGINALITY05D_BASELINE_KERNEL_AUDIT',65,flush=True)
+print('ORIGINALITY06_FULL_KERNEL_AUDIT',25,flush=True)
