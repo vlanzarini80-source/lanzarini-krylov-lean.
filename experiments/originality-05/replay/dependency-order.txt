@@ -210,3 +210,10 @@ Originality06_Norm
 Originality06_Cell
 Originality06_Sharp
 Originality06_Final
+Originality07_Scalar
+Originality07_Tail
+Originality07_Column
+Originality07_Bump
+Originality07_Norm
+Originality07_Physical
+Originality07_Final
