@@ -9,7 +9,7 @@ def coordRatio (β R : ℝ) (b d : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 theorem weightedX_abs_eq (b d : ℕ → ℝ) (n : ℕ)
     (h : 0 ≤ b (n+1)+d (n+1)) :
-    |weightedX b d n| = factWeight n*|b (n+1)-d (n+1)|*(b (n+1)+d (n+1)) := by
+    |weightedX b d n| = factWeight n*|b (n+1)-d (n+1)| *(b (n+1)+d (n+1)) := by
   unfold weightedX sqGap
   rw [show b (n+1)^2-d (n+1)^2=(b (n+1)-d (n+1))*(b (n+1)+d (n+1)) by ring,
       abs_mul,abs_mul,abs_of_nonneg (factWeight_pos n).le,abs_of_nonneg h]
@@ -100,14 +100,17 @@ theorem physical_profile_envelope (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
     have hh : u^2*(1+6/x^2)=u^2+6*(u^2/x^2) := by ring
     calc
       _ = M*(u^2+6*(u^2/x^2)) := by rw [←hh]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith) hM
+      _ ≤ M*7 := mul_le_mul_of_nonneg_left (by linarith only [hu2,hquot]) hM
+      _ = 7*M := by ring
   have hglobal (j : ℕ) : u^2*|weightedX b d j| ≤ C*D := by
     have hsum : 0 ≤ b (j+1)+d (j+1) := by linarith [(hb.2.2 (j+1)).1,(hd.2.2 (j+1)).1]
     have hsumA : b (j+1)+d (j+1) ≤ 2*A := by linarith [(hb.2.2 (j+1)).2,(hd.2.2 (j+1)).2]
     have hW := hMbound R hR b d hb hd j
     change factWeight j*|b (j+1)-d (j+1)| ≤ (M*(1+6/x^2))*D at hW
-    have hh := (mul_le_mul_of_nonneg_left hW (sq_nonneg u)).trans (by
-      convert mul_le_mul_of_nonneg_right hMscale hD.le using 1 <;> ring)
+    have hh : u^2*(factWeight j*|b (j+1)-d (j+1)|) ≤ 7*M*D := calc
+      _ ≤ u^2*((M*(1+6/x^2))*D) := mul_le_mul_of_nonneg_left hW (sq_nonneg u)
+      _ = (u^2*(M*(1+6/x^2)))*D := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hMscale hD.le
     rw [weightedX_abs_eq b d j hsum]
     calc
       _ = (u^2*(factWeight j*|b (j+1)-d (j+1)|))*(b (j+1)+d (j+1)) := by ring
@@ -150,9 +153,12 @@ theorem physical_profile_envelope (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
   rw [weightedX_abs_eq b d n hsum] at hfin
   change (u^2*(factWeight n*|b (n+1)-d (n+1)|/D))*(b (n+1)+d (n+1)) ≤ _
   apply (le_of_mul_le_mul_right ?_ hD)
-  convert hfin using 1
-  field_simp [hD.ne']
-  <;> ring
+  change (u^2*(factWeight n*|b (n+1)-d (n+1)|/D))*(b (n+1)+d (n+1))*D ≤ _
+  have heq : (u^2*(factWeight n*|b (n+1)-d (n+1)|/D))*(b (n+1)+d (n+1))*D =
+      u^2*(factWeight n*|b (n+1)-d (n+1)|*(b (n+1)+d (n+1))) := by
+    field_simp [show D ≠ 0 from hD.ne'] <;> ring
+  rw [heq]
+  exact hfin
 
 -- Uniform necessary conditions at any almost optimal coordinate in any pair.
 set_option maxHeartbeats 1100000 in

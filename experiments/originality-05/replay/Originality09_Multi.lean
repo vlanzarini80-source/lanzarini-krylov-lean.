@@ -26,7 +26,7 @@ theorem KDist_triangle (A β R : ℝ) (hβ : 0 < β) (hR : 0 ≤ R)
   have up (v : ℕ → ℝ) (hv : p878zl_admissible A β p878zk_flat v) :
       p878zl_admissible C β p878zk_flat v :=
     ⟨hv.1,fun n => (hv.2.1 n).trans hAC,fun n => ⟨(hv.2.2 n).1,(hv.2.2 n).2.trans hAC⟩⟩
-  let f (v w : ℕ → ℝ) (r : ℕ) := |p878zl_dataK p878zk_flat v p878zk_flat w r|*R^r
+  let f (v w : ℕ → ℝ) (r : ℕ) := |p878zl_dataK p878zk_flat v p878zk_flat w r| *R^r
   have hs (v w : ℕ → ℝ) (hv : p878zl_admissible A β p878zk_flat v)
       (hw : p878zl_admissible A β p878zk_flat w) : Summable (f v w) :=
     (p878zl_channel_summable C β hC hβ _ _ _ _ (up v hv) (up w hw)).1 R hR
@@ -90,8 +90,7 @@ theorem param_ratio_le_best (A β R : ℝ) (hβ : 0 < β) (hA : β ≤ A) (hR : 
   rintro _ ⟨n,rfl⟩
   unfold p878zl_paramTerm
   apply max_le
-  · simp
-    positivity
+  · simp <;> positivity
   · exact hc.2 b d hb hd n
 
 def scaledRatio (β R : ℝ) (b d : ℕ → ℝ) : ℝ :=
@@ -141,6 +140,7 @@ theorem infinite_tail_extremizers (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
   change 0 < D at hD
   have hp : p878zl_paramDist factWeight factWeight p878zk_flat v p878zk_flat d = W :=
     bump_paramDist_exact a β ha m
+  change |u^2*(p878zl_paramDist factWeight factWeight p878zk_flat v p878zk_flat d / D)-L| < e at hQ
   rw [hp] at hQ
   change |u^2*(W/D)-L| < e at hQ
   have hQlo := (abs_lt.mp hQ).1
