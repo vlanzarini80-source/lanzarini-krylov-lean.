@@ -45,7 +45,7 @@ jobs:
           test "$(git -C .lake/packages/mathlib rev-parse 'v4.24.0^{commit}')" = "$MATHLIB_REV"
           cp lake-manifest.json "$RUNNER_TEMP/p86-evidence/"
           lake exe cache get 2>&1 | tee "$RUNNER_TEMP/p86-evidence/mathlib-cache.log"
-      - name: Compile only ORIGINALITY-05B modules
+      - name: Compile only new ORIGINALITY-05C modules
         shell: bash
         run: |
           set -euo pipefail
@@ -53,7 +53,7 @@ jobs:
           ev="$RUNNER_TEMP/p86-evidence"
           src="$GITHUB_WORKSPACE/experiments/originality-05"
           export LEAN_PATH="$RUNNER_TEMP/originality-05-olean"
-          for module in Originality05_Pascal Originality05_TurnLocal Originality05_Reflection Originality05_WordCounts Originality05_CountBound Originality05_EdgeBudget Originality05_FirstHitExist Originality05_WeightBound Originality05_ReflectionCount Originality05_Pivot Originality05_MonomialRatio; do
+          for module in Originality05C_Tail Originality05C_Secant Originality05C_Bounds Originality05C_Factorial; do
             cp "$src/$module.lean" "$ev/"
             cp "$src/$module.lean" "$PWD/$module.lean"
             lake env lean -o "$LEAN_PATH/$module.olean" "$PWD/$module.lean" 2>&1 | tee "$ev/$module.lean.log"
@@ -63,10 +63,10 @@ jobs:
           import pathlib,re,json,sys
           ev=pathlib.Path(sys.argv[1])
           names={}
-          for module in ("Originality05_Pascal","Originality05_TurnLocal","Originality05_Reflection","Originality05_WordCounts","Originality05_CountBound","Originality05_EdgeBudget","Originality05_FirstHitExist","Originality05_WeightBound","Originality05_ReflectionCount","Originality05_Pivot","Originality05_MonomialRatio"):
+          for module in ("Originality05C_Tail", "Originality05C_Secant", "Originality05C_Bounds", "Originality05C_Factorial"):
               src=(ev/(module+".lean")).read_text()
               log=(ev/(module+".lean.log")).read_text()
-              expected=set("Lanzarini.Originality05."+n for n in re.findall(r"(?m)^theorem\s+(\w+)",src))
+              expected=set("Lanzarini.Originality05C."+n for n in re.findall(r"(?m)^theorem\s+(\w+)",src))
               found={n:sorted(a.strip() for a in raw.split(",") if a.strip()) for n,raw in re.findall(r"'([^'\n]+)' depends on axioms:\s*\[([^\]]*)\]",log)}
               for n in re.findall(r"'([^'\n]+)' does not depend on any axioms",log):
                   found[n]=[]
@@ -74,9 +74,9 @@ jobs:
               assert all(set(v)<={"propext","Classical.choice","Quot.sound"} for v in found.values())
               assert not re.search(r"\bsorryAx\b|declaration uses 'sorry'|error:",log)
               names.update(found)
-          assert len(names)==43
-          (ev/"originality05-audit.json").write_text(json.dumps(names,indent=2))
-          print("ORIGINALITY05_PARTIAL_KERNEL_AUDIT",len(names))
+          assert len(names)==11
+          (ev/"originality05c-audit.json").write_text(json.dumps(names,indent=2))
+          print("ORIGINALITY05C_PARTIAL_KERNEL_AUDIT",len(names))
           PY
       - name: Preserve original evidence
         if: always()
@@ -90,7 +90,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: originality05b-pivot-validation
+          name: originality05c-partial-validation
           path: ${{ runner.temp }}/p86-evidence
           include-hidden-files: true
           if-no-files-found: error
