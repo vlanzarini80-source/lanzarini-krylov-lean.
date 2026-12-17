@@ -8,7 +8,7 @@ noncomputable section
 theorem bump_pivot_exact (a β : ℝ) (m : ℕ) (t : ℝ) :
     physicalJ (bumpChain a β m) (baseChain β) m t (Fin.last m) =
       pivotWeight m*(β^2)^m := by
-  let S := univ.filter (fun i : Fin (m+1) => i.val<m)
+  let S := univ.filter (fun i : Fin (m+1) => i.val < m)
   have hc : S.card=m := by
     have he : S=Finset.Iio (Fin.last m) := by
       ext i
@@ -34,7 +34,7 @@ theorem bump_mean_pivot_exact (a β : ℝ) (m : ℕ) :
   simp_rw [bump_pivot_exact]
   simp
 
-theorem bump_diag_exact (a β R : ℝ) (hβ : 0<β) (ha : β≤a) (hR : 0<R) (m : ℕ) :
+theorem bump_diag_exact (a β R : ℝ) (hβ : 0 < β) (ha : β≤a) (hR : 0 < R) (m : ℕ) :
     jetCell R (bumpChain a β m) (baseChain β) m*gain β R m =
       factWeight m*(a^2-β^2) := by
   rw [cell_gain_identity a β R hβ hR _ _ (bump_admissible a β hβ ha m)

@@ -6,8 +6,8 @@ open Originality05C Originality05D Originality06
 open scoped Topology
 noncomputable section
 
-theorem bump_norm_sharp (a β η : ℝ) (hβ : 0<β) (ha : β≤a) (hη : 0<η) :
-    ∃ N : ℕ, ∀ R : ℝ, 0<R → (β*R)^2≤3/2 → ∀ m : ℕ, N≤m+1 →
+theorem bump_norm_sharp (a β η : ℝ) (hβ : 0 < β) (ha : β≤a) (hη : 0 < η) :
+    ∃ N : ℕ, ∀ R : ℝ, 0 < R → (β*R)^2≤3/2 → ∀ m : ℕ, N≤m+1 →
     originality02_KDist R (bumpChain a β m) (baseChain β)*gain β R m ≤
       (1+(a/β)^2*η)*(factWeight m*(a^2-β^2)) := by
   let T := (a/β)^2
@@ -16,14 +16,14 @@ theorem bump_norm_sharp (a β η : ℝ) (hβ : 0<β) (ha : β≤a) (hη : 0<η) 
     dsimp [T]
     nlinarith
   let r := min (1/2:ℝ) (η/4)
-  have hr0 : 0<r := lt_min (by norm_num) (by positivity)
+  have hr0 : 0 < r := lt_min (by norm_num) (by positivity)
   have hr1 : r≤1/2 := min_le_left _ _
   have hrη : r≤η/4 := min_le_right _ _
   obtain ⟨N0,B,hB,hcol⟩ := column_envelope T r hT hr0
   have ht : Tendsto (fun p : ℕ => B*(9/10:ℝ)^p*9) atTop (𝓝 0) := by
-    have h := tendsto_pow_const_mul_const_pow_of_lt_one 0 (by norm_num : (0:ℝ)≤9/10) (by norm_num : (9/10:ℝ)<1)
+    have h := tendsto_pow_const_mul_const_pow_of_lt_one 0 (by norm_num : (0:ℝ)≤9/10) (by norm_num : (9/10:ℝ) < 1)
     simpa using (h.const_mul B).mul_const (9:ℝ)
-  obtain ⟨N1,hN1⟩ := eventually_atTop.mp (ht.eventually_le_const (by positivity : 0<η/2))
+  obtain ⟨N1,hN1⟩ := eventually_atTop.mp (ht.eventually_le_const (by positivity : 0 < η/2))
   refine ⟨max N0 N1,?_⟩
   intro R hR hR2 m hm
   let b := bumpChain a β m
@@ -37,15 +37,14 @@ theorem bump_norm_sharp (a β η : ℝ) (hβ : 0<β) (ha : β≤a) (hη : 0<η) 
     dsimp [f]
     exact mul_nonneg (by unfold jetCell; positivity) (gain_pos β R hβ hR m).le
   have hgsum : HasSum g (T*X*(r/(1-r)+B*(9/10:ℝ)^(m+1)*9)) := by
-    have h1 := (hasSum_geometric_of_lt_one hr0.le (by linarith : r<1)).mul_left r
-    have h2 := (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ)≤9/10) (by norm_num : (9/10:ℝ)<1)).mul_left (B*(9/10:ℝ)^(m+1)*(9/10:ℝ))
+    have h1 := (hasSum_geometric_of_lt_one hr0.le (by linarith : r < 1)).mul_left r
+    have h2 := (hasSum_geometric_of_lt_one (by norm_num : (0:ℝ)≤9/10) (by norm_num : (9/10:ℝ) < 1)).mul_left (B*(9/10:ℝ)^(m+1)*(9/10:ℝ))
     convert (h1.add h2).mul_left (T*X) using 1
     · ext k
       dsimp [g]
       rw [pow_succ r, pow_succ (9/10:ℝ)]
       ring
     · ring_nf
-      norm_num
   have hfg (k : ℕ) : f (k+(m+1)) ≤ g k := by
     have htail := bump_cell_tail a β R hβ ha hR m (k+1) (by omega)
     have hrow := hcol (m+1) (le_trans (le_max_left _ _) hm) (k+1) (by omega)
@@ -78,7 +77,7 @@ theorem bump_norm_sharp (a β η : ℝ) (hβ : 0<β) (ha : β≤a) (hη : 0<η) 
   rw [←tsum_mul_right,←hshift]
   change X+∑' k, f (k+(m+1)) ≤ _
   have hrbound : r/(1-r)≤η/2 := by
-    apply (div_le_iff₀ (by linarith : 0<1-r)).mpr
+    apply (div_le_iff₀ (by linarith : 0 < 1-r)).mpr
     nlinarith [mul_nonneg (show 0≤η by linarith) (show 0≤1/2-r by linarith)]
   have htbound : r/(1-r)+B*(9/10:ℝ)^(m+1)*9≤η := by
     linarith [hN1 (m+1) (le_trans (le_max_right _ _) hm)]

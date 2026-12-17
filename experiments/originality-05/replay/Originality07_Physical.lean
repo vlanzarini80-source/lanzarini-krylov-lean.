@@ -8,7 +8,7 @@ noncomputable section
 
 theorem scalarGain_eq (β R : ℝ) (n : ℕ) : scalarGain β R n = gain β R n := rfl
 
-theorem gain_head (β R : ℝ) (h : 1<β*R) (N n : ℕ) (hn : n<N) :
+theorem gain_head (β R : ℝ) (h : 1 < β*R) (N n : ℕ) (hn : n < N) :
     gain β R n ≤ β^2*((N:ℝ)+1)*(2*(N:ℝ)+1) := by
   unfold gain
   have hp : 1≤(β*R)^(2*(n+1)) := one_le_pow₀ h.le
@@ -17,9 +17,9 @@ theorem gain_head (β R : ℝ) (h : 1<β*R) (N n : ℕ) (hn : n<N) :
     gcongr
   exact (div_le_self (by positivity) hp).trans hh
 
-theorem physical_sharp_upper (A β η : ℝ) (hβ : 0<β) (hA : β≤A)
-    (hη : 0<η) (hη1 : η<1) :
-    ∃ H : ℝ, 0≤H ∧ ∀ R : ℝ, 1<β*R →
+theorem physical_sharp_upper (A β η : ℝ) (hβ : 0 < β) (hA : β≤A)
+    (hη : 0 < η) (hη1 : η < 1) :
+    ∃ H : ℝ, 0≤H ∧ ∀ R : ℝ, 1 < β*R →
       bestConstant A β R ≤ max H (β*(β*R)^2/(Real.exp 2*(β*R-1)^2*(1-η))) := by
   let T := (A/β)^2
   have hT : 1≤T := by
@@ -57,7 +57,7 @@ theorem physical_sharp_upper (A β η : ℝ) (hβ : 0<β) (hA : β≤A)
       (fun q => weighted_row_bound T (weightedL b d) q (weightedL_bound A β hβ b d hb hd q))
       (normalized_secant A β hβ b d hb hd) n
     unfold weightedX at htri
-    rw [abs_mul,abs_of_pos (factWeight_pos n),←mul_assoc] at htri
+    rw [abs_mul,abs_of_pos (factWeight_pos n)] at htri
     exact squared_to_ordinary β (b (n+1)) (d (n+1)) (factWeight n) D _ hβ
       (hb.2.2 (n+1)).1 (hd.2.2 (n+1)).1 (factWeight_pos n).le htri
   have hbest : bestConstant A β R ≤ C := csInf_le ⟨0,fun _ h => h.1⟩ ⟨hC,hv⟩
@@ -72,37 +72,37 @@ theorem physical_sharp_upper (A β η : ℝ) (hβ : 0<β) (hA : β≤A)
   · rw [max_eq_right hh,max_eq_right (div_le_div_of_nonneg_right hh (by positivity))]
   · rw [max_eq_left (le_of_not_ge hh),max_eq_left (div_le_div_of_nonneg_right (le_of_not_ge hh) (by positivity))]
 
-theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0<β) (ha : β<a) (hA : a≤A) (hη : 0<η) :
-    ∃ δ : ℝ, 0<δ ∧ ∀ R : ℝ, 1<β*R → β*R-1≤δ →
+theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0 < β) (ha : β < a) (hA : a≤A) (hη : 0 < η) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ R : ℝ, 1 < β*R → β*R-1≤δ →
       β^2*(2*(1-(β*R-1))^2-(β*R-1))/
         (Real.exp 2*(1+(a/β)^2*η)*(a+β)) ≤
         (β*R-1)^2*bestConstant A β R := by
   obtain ⟨N,hN⟩ := bump_norm_sharp a β η hβ ha.le hη
   let δ := 1/(8*((N:ℝ)+1))
-  have hδ : 0<δ := by dsimp [δ]; positivity
+  have hδ : 0 < δ := by dsimp [δ]; positivity
   refine ⟨δ,hδ,?_⟩
   intro R hR huδ
   let u := β*R-1
-  have hu : 0<u := by dsimp [u]; linarith
-  have ha0 : 0<a := hβ.trans ha
+  have hu : 0 < u := by dsimp [u]; linarith
+  have ha0 : 0 < a := hβ.trans ha
   have hu8 : u≤1/8 := by
     apply huδ.trans
     dsimp [δ]
-    apply (div_le_iff₀ (by positivity : 0<8*((N:ℝ)+1))).mpr
+    apply (div_le_iff₀ (by positivity : 0 < 8*((N:ℝ)+1))).mpr
     linarith [show 0≤(N:ℝ) by positivity]
-  have hR0 : 0<R := by by_contra! h; have := mul_nonpos_of_nonneg_of_nonpos hβ.le h.le; linarith
+  have hR0 : 0 < R := by by_contra! h; have := mul_nonpos_of_nonneg_of_nonpos hβ.le h.le; linarith
   have hR2 : (β*R)^2≤3/2 := by
     have h1 : β*R≤9/8 := by dsimp [u] at hu8; linarith
     nlinarith [mul_nonneg (show 0≤9/8-β*R by linarith) (show 0≤9/8+β*R by linarith)]
   let p := ⌊1/u⌋₊
   let m := p-1
   obtain ⟨hp,hgain⟩ := gain_floor_lower β R hR (show β*R-1≤1/2 by dsimp [u] at hu8; linarith)
-  change 0<p at hp
+  change 0 < p at hp
   change β^2*(2*(1-u)^2-u)/Real.exp 2≤u^2*scalarGain β R m at hgain
   rw [scalarGain_eq] at hgain
   have hpN : N≤p := by
     have hh : u*(8*((N:ℝ)+1))≤1 := (le_div_iff₀ (by positivity)).mp huδ
-    have hf : 1/u<(p:ℝ)+1 := Nat.lt_floor_add_one _
+    have hf : 1/u < (p:ℝ)+1 := Nat.lt_floor_add_one _
     have hf' := (div_lt_iff₀ hu).mp hf
     by_contra! h
     have hc : (p:ℝ)+1≤N := by exact_mod_cast (show p+1≤N by omega)
@@ -112,8 +112,8 @@ theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0<β) (ha : β<a) (hA : a�
   let d := baseChain β
   let W := factWeight m*(a-β)
   let F := (1+(a/β)^2*η)*(a+β)
-  have hW : 0<W := mul_pos (factWeight_pos m) (sub_pos.mpr ha)
-  have hF : 0<F := by dsimp [F]; positivity
+  have hW : 0 < W := mul_pos (factWeight_pos m) (sub_pos.mpr ha)
+  have hF : 0 < F := by dsimp [F]; positivity
   have hb : p878zl_admissible A β p878zk_flat b := by
     have h := bump_admissible a β hβ ha.le m
     exact ⟨h.1,fun n => (h.2.1 n).trans hA,fun n => ⟨(h.2.2 n).1,(h.2.2 n).2.trans hA⟩⟩
