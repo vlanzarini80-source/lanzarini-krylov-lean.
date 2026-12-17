@@ -90,7 +90,7 @@ theorem physical_sharp_lower (A β a η : ℝ) (hβ : 0 < β) (ha : β < a) (hA 
     dsimp [δ]
     apply (div_le_iff₀ (by positivity : 0 < 8 * ((N:ℝ)+1))).mpr
     linarith [show 0 ≤ (N:ℝ) by positivity]
-  have hR0 : 0 < R := by by_contra! h; have := mul_nonpos_of_nonneg_of_nonpos hβ.le h.le; linarith
+  have hR0 : 0 < R := by by_contra! h; have := mul_nonpos_of_nonneg_of_nonpos hβ.le h; linarith
   have hR2 : (β * R)^2 ≤ 3/2 := by
     have h1 : β * R ≤ 9/8 := by dsimp [u] at hu8; linarith
     nlinarith [mul_nonneg (show 0 ≤ 9/8-β * R by linarith) (show 0 ≤ 9/8+β * R by linarith)]
