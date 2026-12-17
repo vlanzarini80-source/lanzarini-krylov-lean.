@@ -71,6 +71,7 @@ theorem extremizing_window (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
   change η*(16*(L+1)) ≤ ε at hηε
   have hLη : 7*L*η < ε := by nlinarith
   let T := (A/β)^2
+  have hA0 : 0 < A := hβ.trans hA
   have hT : 0 < T := by dsimp [T]; positivity
   obtain ⟨N,hN⟩ := bump_norm_uniform A β (η/T) hβ hA.le (by positivity)
   let δ := min η (1/(8*((N:ℝ)+1)))
@@ -206,7 +207,7 @@ theorem two_extremizing_families (A β : ℝ) (hβ : 0 < β) (hA : β < A) :
     have hne' : depth u 0+1 ≠ depth u 1+1 := by omega
     change bumpChain a β (depth u 0) (depth u 0+1) =
       bumpChain a β (depth u 1) (depth u 0+1) at hv
-    simp [bumpChain,hne'] at hv
+    simp [bumpChain,hne] at hv
     exact ha.ne' hv
   · intro s hs
     let m := depth u s
