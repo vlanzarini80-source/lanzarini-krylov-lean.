@@ -46,7 +46,7 @@ theorem physical_uniform_residual (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
   have hz : 1 < z := hR
   change u ≤ δ at huδ
   have hu1 : u ≤ 1 := huδ.trans (min_le_left _ _)
-  have huH : u*(2*H+1) ≤ e := (le_div_iff₀ (by positivity : 0<H+1)).mp (huδ.trans (min_le_right _ _))
+  have huH : u*(2*H+1) ≤ e := (le_div_iff₀ (by positivity : 0<2*H+1)).mp (huδ.trans (min_le_right _ _))
   have hu2 : u^2 ≤ 1 := by nlinarith [mul_nonneg hu.le (show 0≤1-u by linarith)]
   have huH' : u^2*(2*H) ≤ e := by
     have hh : u^2 ≤ u := by nlinarith [mul_nonneg hu.le (show 0≤1-u by linarith)]
@@ -122,7 +122,7 @@ theorem physical_uniform_residual (A β e : ℝ) (hβ : 0 < β) (hA : β ≤ A) 
           exact mul_le_mul_of_nonneg_right (hrow n) (by positivity)
     calc
       _ ≤ u^2*(B n*(C*D/u^2)) := mul_le_mul_of_nonneg_left (hdiff.trans hsum) (sq_nonneg u)
-      _ = B n*C*D := by field_simp [hu.ne']; ring
+      _ = B n*C*D := by field_simp [hu.ne'] <;> ring
       _ ≤ _ := mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hBn hC).trans hηC) hD.le
 
 #print axioms physical_uniform_residual

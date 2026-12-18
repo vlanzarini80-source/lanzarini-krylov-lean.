@@ -28,7 +28,7 @@ theorem physical_factor_bounds (A β R : ℝ) (hβ : 0<β) (hR : 1<β*R) (b d : 
   have hscale : 0<criticalScale β R := by unfold criticalScale; positivity
   have hG := gain_profile_upper β R hR n
   rw [scalarGain_eq] at hG
-  have ht : 0≤((n:ℝ)+1)*(β*R-1)/(β*R) := by positivity
+  have ht : 0≤((n:ℝ)+1)*(β*R-1)/(β*R) := div_nonneg (mul_nonneg (by positivity) (sub_nonneg.mpr hR.le)) (by positivity)
   have hshape := (shape_deficit _ ht).2.2
   have hh : (2*β^2*(β*R)^2/Real.exp 2)*shape (((n:ℝ)+1)*(β*R-1)/(β*R)) ≤
       2*β*criticalScale β R := by
@@ -74,8 +74,17 @@ theorem physical_product_approx (A β e : ℝ) (hβ : 0<β) (hA : β≤A) (he : 
     have hh := forcing_factorization A β R hβ hRp b d hb hd hD n
     change u^2*|weightedY b d n| /D = (u^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n at hh
     have hF : F*S = (u^2*gain β R n)*cellMass R b d n/normalizedPivot β b d n := by
-      dsimp [F,gainFactor,pivotFactor,bondFactor,S,u]
-      field_simp [hβ.ne',hscale.ne',hP.ne',hS0.ne'] <;> ring
+      have hbond : bondFactor β b d n * S = 2*β := by
+        change (2*β/S)*S=2*β
+        exact div_mul_cancel₀ _ hS0.ne'
+      calc
+        F*S = criticalScale β R*gainFactor β R n*cellMass R b d n*
+            pivotFactor β b d n*(bondFactor β b d n*S) := by dsimp [F]; ring
+        _ = _ := by
+          rw [hbond]
+          unfold gainFactor pivotFactor
+          dsimp [u]
+          field_simp [hβ.ne',hscale.ne',hP.ne'] <;> ring
     rw [hF,←hh]
     field_simp [show D≠0 from hD.ne']
   have hr := h R hR hu b d hb hd hD n

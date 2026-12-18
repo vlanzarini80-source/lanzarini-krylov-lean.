@@ -33,7 +33,7 @@ theorem normalizedPivot_prefix_upper (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
       nlinarith only [mul_nonneg ht.1 hxd,mul_nonneg (sub_nonneg.mpr ht.2) hxb]
     have hp : ∏ i ∈ s,(1+u i) ≤ Real.exp (prefixExcess β b d n) := by
       calc
-        _ ≤ ∏ i ∈ s,Real.exp (u i) := prod_le_prod (fun i hi => by linarith [hu i hi]) (fun i _ => Real.add_one_le_exp (u i))
+        _ ≤ ∏ i ∈ s,Real.exp (u i) := prod_le_prod (fun i hi => by linarith [hu i hi]) (fun i _ => by simpa [add_comm] using Real.add_one_le_exp (u i))
         _ = Real.exp (∑ i ∈ s,u i) := by rw [Real.exp_sum]
         _ ≤ _ := Real.exp_le_exp.mpr hsum
     have hprod : ∏ i ∈ s,(1+u i) = (∏ i ∈ s,sqSegment b d n t i)/(β^2)^n := by
@@ -47,7 +47,7 @@ theorem normalizedPivot_prefix_upper (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
     rw [dyckJacobian_pivot n (cutSize n) (by unfold cutSize; omega)]
     have he : (univ.filter (fun i : Fin (n+1) => i.val<n))=s := by
       ext i
-      simp [s,Fin.lt_def]
+      simp only [s,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Iio,Fin.lt_def,Fin.val_last]
     rw [he]
     have hh := mul_le_mul_of_nonneg_left hp' (pivotWeight_pos n).le
     dsimp [C]

@@ -64,7 +64,8 @@ theorem physical_extremality_iff_factors (A β : ℝ) (hβ : 0<β) (hA : β≤A)
       apply hh.congr'
       filter_upwards with i
       have hm : M i≠0 := by dsimp [M,criticalScale]; have := hR i; positivity
-      field_simp [hm]
+      change M i*F i/M i=F i
+      exact mul_div_cancel_left₀ (F i) hm
     have hbnd (i : ℕ) := physical_factor_bounds A β (R i) hβ (hR i) (b i) (d i)
       (hb i) (hd i) (hD i) (n i)
     have hle (i : ℕ) : F i≤G i ∧ F i≤C i ∧ F i≤P i ∧ F i≤S i := by

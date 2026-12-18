@@ -18,7 +18,7 @@ theorem positive_prefix_product {ι : Type*} (s : Finset ι) (u : ι→ℝ) (hu 
 
 -- Prefix excess in dimensionless squares, excluding the active bond.
 def prefixExcess (β : ℝ) (b d : ℕ→ℝ) (n : ℕ) : ℝ :=
-  ∑ i ∈ Finset.Iio (Fin.last n), (b (i.val+1)^2/β^2-1)+(d (i.val+1)^2/β^2-1)
+  ∑ i ∈ Finset.Iio (Fin.last n), ((b (i.val+1)^2/β^2-1)+(d (i.val+1)^2/β^2-1))
 
 theorem normalizedPivot_prefix_lower (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
     (hb : p878zl_admissible A β p878zk_flat b) (hd : p878zl_admissible A β p878zk_flat d)
@@ -56,7 +56,7 @@ theorem normalizedPivot_prefix_lower (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
     rw [dyckJacobian_pivot n (cutSize n) (by unfold cutSize; omega)]
     have he : (univ.filter (fun i : Fin (n+1) => i.val<n))=s := by
       ext i
-      simp [s,Fin.lt_def]
+      simp only [s,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_Iio,Fin.lt_def,Fin.val_last]
     rw [he]
     have hh := mul_le_mul_of_nonneg_left hp' (pivotWeight_pos n).le
     dsimp [C]
@@ -65,10 +65,10 @@ theorem normalizedPivot_prefix_lower (A β : ℝ) (hβ : 0<β) (b d : ℕ→ℝ)
   have hi := intervalIntegral.integral_mono_on (μ := volume) (by norm_num : (0:ℝ)≤1)
     (hcont.intervalIntegrable 0 1) ((physicalJ_continuous b d n (Fin.last n)).intervalIntegrable 0 1) hbound
   have hEval : (∫ t in (0:ℝ)..1, C*(1+D+t*(B-D))) = C*(1+D+(B-D)/2) := by
-    rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add
-      (continuous_const.intervalIntegrable 0 1)
-      ((continuous_id.mul continuous_const).intervalIntegrable 0 1),intervalIntegral.integral_mul_const]
-    simp [integral_id] <;> ring
+    have hc : IntervalIntegrable (fun _ : ℝ => 1+D) volume 0 1 := continuous_const.intervalIntegrable 0 1
+    have hl : IntervalIntegrable (fun x : ℝ => x*(B-D)) volume 0 1 := (continuous_id.mul continuous_const).intervalIntegrable 0 1
+    rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_add hc hl,intervalIntegral.integral_mul_const]
+    simp [integral_id] <;> ring_nf <;> simp
   rw [hEval] at hi
   change _ ≤ meanJ b d n (Fin.last n) at hi
   have he : prefixExcess β b d n = B+D := by unfold prefixExcess; dsimp [B,D]; rw [sum_add_distrib]
